@@ -27,7 +27,7 @@ This document outlines the current architecture of the **University Student Serv
   - `src/index.css` (unimported; conflicts with `src/App.css` if loaded)
   - `src/assets/hero.png`, `src/assets/react.svg`, `src/assets/vite.svg`
   - `public/icons.svg`
-- [x] **Branding polish:**
+- [x] **Branding polish:** 
   - Update `<title>` in `index.html` from `university-student-services` to `Kisii University — Student Services Portal`.
   - Replace `public/favicon.svg` with a custom `KU` emblem.
 - [x] **Accessibility (`a11y`):**
