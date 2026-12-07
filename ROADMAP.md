@@ -23,21 +23,23 @@ This document outlines the current architecture of the **University Student Serv
 ### Phase 1 — Cleanup, Accessibility & Form Validation (Quick Wins)
 **Goal:** Improve code hygiene, accessibility, and input reliability with zero new dependencies.
 
-- [ ] **Remove unused Vite template files:**
+- [x] **Remove unused Vite template files:**
   - `src/index.css` (unimported; conflicts with `src/App.css` if loaded)
   - `src/assets/hero.png`, `src/assets/react.svg`, `src/assets/vite.svg`
   - `public/icons.svg`
-- [ ] **Branding polish:**
+- [x] **Branding polish:**
   - Update `<title>` in `index.html` from `university-student-services` to `Kisii University — Student Services Portal`.
   - Replace `public/favicon.svg` with a custom `KU` emblem.
-- [ ] **Accessibility (`a11y`):**
+- [x] **Accessibility (`a11y`):**
   - Add matching `htmlFor` and `id` attributes to every `<label>` and form control across all 5 components.
   - Wrap radio button groups (`DocumentRequest.jsx` and `ServiceFeedback.jsx`) in `<fieldset>` and `<legend>`.
-- [ ] **Consistent validation:**
-  - Enforce `.trim()` on text/textarea inputs in `AppointmentBooking.jsx` and `ICTSupport.jsx` so whitespace-only submissions are rejected.
+- [x] **Consistent validation:**
+  - Enforce `.trim()` on text/textarea inputs in `AppointmentBooking.jsx`, `DocumentRequest.jsx`, and `ICTSupport.jsx` so whitespace-only submissions are rejected.
   - Validate student email format in `ICTSupport.jsx` (matching `StudentRegistration.jsx`).
+  - In `AppointmentBooking.jsx`, block past times when `appointmentDate === today`.
+- [ ] **Extended domain validation:**
   - Add registration number format validation across `StudentRegistration.jsx`, `AppointmentBooking.jsx`, and `DocumentRequest.jsx`.
-  - In `AppointmentBooking.jsx`, block past times when `appointmentDate === today`, and restrict bookings to university office hours / weekdays.
+  - Restrict bookings in `AppointmentBooking.jsx` to university office hours and weekdays.
 
 ---
 
@@ -61,11 +63,11 @@ This document outlines the current architecture of the **University Student Serv
 - [ ] **URL Routing (`react-router-dom`):**
   - Replace the single `activeService` state switch in `App.jsx` with routes (`/`, `/registration`, `/appointments`, `/documents`, `/ict-support`, `/feedback`) so browser Back/Forward buttons and direct links work.
   - Add quick navigation links in the `<header className="navbar">`.
-- [ ] **Shared Student Context:**
-  - Store registered student details in React Context so `registrationNumber` and `email` auto-fill across `AppointmentBooking.jsx`, `DocumentRequest.jsx`, and `ICTSupport.jsx`.
-- [ ] **Local Persistence & Request History:**
+- [x] **Shared Student Profile Pre-fill:**
+  - Store registered student details in `localStorage` (`src/utils/storage.js`) so `registrationNumber` and `email` auto-fill across `AppointmentBooking.jsx`, `DocumentRequest.jsx`, and `ICTSupport.jsx`.
+- [x] **Local Persistence & Request History:**
   - Save submitted registrations, appointments, document requests, ICT tickets, and feedback in `localStorage`.
-  - Add a **My Requests / Activity History** view on the dashboard so students can look up past ticket numbers (`ICT-...`), appointments, and document requests.
+  - Add a **My Service Requests** view (`src/components/MyRequests.jsx`) accessible from the navbar so students can filter and review past submissions.
 
 ---
 

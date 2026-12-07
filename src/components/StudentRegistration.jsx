@@ -1,11 +1,15 @@
-
 import { useState } from 'react'
+import { EMAIL_REGEX } from '../utils/storage'
 
-function StudentRegistration() {
+function StudentRegistration({
+  studentProfile = {},
+  onProfileUpdate,
+  onRecordRequest,
+}) {
   const [formData, setFormData] = useState({
-    fullName: '',
-    registrationNumber: '',
-    email: '',
+    fullName: studentProfile.fullName || '',
+    registrationNumber: studentProfile.registrationNumber || '',
+    email: studentProfile.email || '',
     programme: '',
     yearOfStudy: '',
   })
@@ -22,23 +26,50 @@ function StudentRegistration() {
   const handleSubmit = (e) => {
     e.preventDefault()
 
+    const cleaned = {
+      fullName: formData.fullName.trim(),
+      registrationNumber: formData.registrationNumber.trim().toUpperCase(),
+      email: formData.email.trim(),
+      programme: formData.programme,
+      yearOfStudy: formData.yearOfStudy,
+    }
+
     if (
-      !formData.fullName.trim() ||
-      !formData.registrationNumber.trim() ||
-      !formData.email.trim() ||
-      !formData.programme ||
-      !formData.yearOfStudy
+      !cleaned.fullName ||
+      !cleaned.registrationNumber ||
+      !cleaned.email ||
+      !cleaned.programme ||
+      !cleaned.yearOfStudy
     ) {
       setError('Please complete all the required fields.')
       return
     }
 
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
+    if (!EMAIL_REGEX.test(cleaned.email)) {
       setError('Please enter a valid email address.')
       return
     }
 
-    setRegistration({ ...formData })
+    setRegistration(cleaned)
+
+    onProfileUpdate?.({
+      fullName: cleaned.fullName,
+      registrationNumber: cleaned.registrationNumber,
+      email: cleaned.email,
+    })
+
+    onRecordRequest?.({
+      type: 'registration',
+      categoryLabel: 'Student Registration',
+      title: `${cleaned.programme} — ${cleaned.yearOfStudy}`,
+      status: 'Registered',
+      statusTone: 'success',
+      details: [
+        { label: 'Full Name', value: cleaned.fullName },
+        { label: 'Registration Number', value: cleaned.registrationNumber },
+        { label: 'Email', value: cleaned.email },
+      ],
+    })
   }
 
   const handleConfirm = () => {
@@ -75,8 +106,9 @@ function StudentRegistration() {
         </div>
       ) : (
         <form onSubmit={handleSubmit} className="service-form">
-          <label>Full Name</label>
+          <label htmlFor="reg-full-name">Full Name</label>
           <input
+            id="reg-full-name"
             type="text"
             name="fullName"
             value={formData.fullName}
@@ -85,18 +117,20 @@ function StudentRegistration() {
             required
           />
 
-          <label>Registration Number</label>
+          <label htmlFor="reg-number">Registration Number</label>
           <input
+            id="reg-number"
             type="text"
             name="registrationNumber"
             value={formData.registrationNumber}
             onChange={handleChange}
-            placeholder="Enter registration number"
+            placeholder="e.g. IN13/00123/23"
             required
           />
 
-          <label>Email Address</label>
+          <label htmlFor="reg-email">Email Address</label>
           <input
+            id="reg-email"
             type="email"
             name="email"
             value={formData.email}
@@ -105,8 +139,9 @@ function StudentRegistration() {
             required
           />
 
-          <label>Programme</label>
+          <label htmlFor="reg-programme">Programme</label>
           <select
+            id="reg-programme"
             name="programme"
             value={formData.programme}
             onChange={handleChange}
@@ -120,8 +155,9 @@ function StudentRegistration() {
             <option value="Other">Other</option>
           </select>
 
-          <label>Year of Study</label>
+          <label htmlFor="reg-year">Year of Study</label>
           <select
+            id="reg-year"
             name="yearOfStudy"
             value={formData.yearOfStudy}
             onChange={handleChange}
@@ -135,7 +171,7 @@ function StudentRegistration() {
             <option value="Year 5">Year 5</option>
           </select>
 
-          {error && <p className="error-message">{error}</p>}
+          {error && <p className="error-message" role="alert">{error}</p>}
 
           <button type="submit">Register Student</button>
         </form>

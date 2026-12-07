@@ -1,9 +1,9 @@
-
 import { useState } from 'react'
+import { EMAIL_REGEX } from '../utils/storage'
 
-function ICTSupport() {
+function ICTSupport({ studentProfile = {}, onRecordRequest }) {
   const [formData, setFormData] = useState({
-    email: '',
+    email: studentProfile.email || '',
     category: '',
     priority: '',
     description: '',
@@ -21,19 +21,55 @@ function ICTSupport() {
   const handleSubmit = (e) => {
     e.preventDefault()
 
-    const referenceNumber = `ICT-${Date.now()}`
+    const cleaned = {
+      email: formData.email.trim(),
+      category: formData.category,
+      priority: formData.priority,
+      description: formData.description.trim(),
+    }
 
-    setTicket({
-      ...formData,
+    if (
+      !cleaned.email ||
+      !cleaned.category ||
+      !cleaned.priority ||
+      !cleaned.description
+    ) {
+      setError('Please complete all required fields.')
+      return
+    }
+
+    if (!EMAIL_REGEX.test(cleaned.email)) {
+      setError('Please enter a valid student email address.')
+      return
+    }
+
+    const referenceNumber = `ICT-${Date.now()}`
+    const createdTicket = {
+      ...cleaned,
       referenceNumber,
       status: 'Pending',
+    }
+
+    setTicket(createdTicket)
+
+    onRecordRequest?.({
+      type: 'ict',
+      categoryLabel: 'ICT Support',
+      title: `${createdTicket.referenceNumber} — ${createdTicket.category}`,
+      status: createdTicket.status,
+      statusTone: 'pending',
+      details: [
+        { label: 'Priority', value: createdTicket.priority },
+        { label: 'Student Email', value: createdTicket.email },
+        { label: 'Description', value: createdTicket.description },
+      ],
     })
   }
 
   const handleReset = () => {
     setTicket(null)
     setFormData({
-      email: '',
+      email: studentProfile.email || '',
       category: '',
       priority: '',
       description: '',
@@ -62,8 +98,9 @@ function ICTSupport() {
         </div>
       ) : (
         <form onSubmit={handleSubmit} className="service-form">
-          <label>Student Email</label>
+          <label htmlFor="ict-email">Student Email</label>
           <input
+            id="ict-email"
             type="email"
             name="email"
             value={formData.email}
@@ -72,35 +109,44 @@ function ICTSupport() {
             required
           />
 
-          <label>Problem Category</label>
-          <select
-            name="category"
-            value={formData.category}
-            onChange={handleChange}
-            required
-          >
-            <option value="">Select problem category</option>
-            <option value="LMS">LMS</option>
-            <option value="Student Portal">Student Portal</option>
-            <option value="Internet">Internet</option>
-            <option value="Email">Email</option>
-          </select>
+          <div className="form-row">
+            <div className="field-group">
+              <label htmlFor="ict-category">Problem Category</label>
+              <select
+                id="ict-category"
+                name="category"
+                value={formData.category}
+                onChange={handleChange}
+                required
+              >
+                <option value="">Select problem category</option>
+                <option value="LMS">LMS</option>
+                <option value="Student Portal">Student Portal</option>
+                <option value="Internet">Internet</option>
+                <option value="Email">Email</option>
+              </select>
+            </div>
 
-          <label>Priority Level</label>
-          <select
-            name="priority"
-            value={formData.priority}
-            onChange={handleChange}
-            required
-          >
-            <option value="">Select priority</option>
-            <option value="Low">Low</option>
-            <option value="Medium">Medium</option>
-            <option value="High">High</option>
-          </select>
+            <div className="field-group">
+              <label htmlFor="ict-priority">Priority Level</label>
+              <select
+                id="ict-priority"
+                name="priority"
+                value={formData.priority}
+                onChange={handleChange}
+                required
+              >
+                <option value="">Select priority</option>
+                <option value="Low">Low</option>
+                <option value="Medium">Medium</option>
+                <option value="High">High</option>
+              </select>
+            </div>
+          </div>
 
-          <label>Problem Description</label>
+          <label htmlFor="ict-description">Problem Description</label>
           <textarea
+            id="ict-description"
             name="description"
             value={formData.description}
             onChange={handleChange}
@@ -109,7 +155,7 @@ function ICTSupport() {
             required
           />
 
-          {error && <p className="error-message">{error}</p>}
+          {error && <p className="error-message" role="alert">{error}</p>}
 
           <button type="submit">Submit Support Request</button>
         </form>

@@ -1,9 +1,15 @@
-
 import { useState } from 'react'
 
-function AppointmentBooking() {
+function getCurrentTimeHHMM() {
+  const now = new Date()
+  const hours = String(now.getHours()).padStart(2, '0')
+  const minutes = String(now.getMinutes()).padStart(2, '0')
+  return `${hours}:${minutes}`
+}
+
+function AppointmentBooking({ studentProfile = {}, onRecordRequest }) {
   const [formData, setFormData] = useState({
-    registrationNumber: '',
+    registrationNumber: studentProfile.registrationNumber || '',
     department: '',
     appointmentDate: '',
     appointmentTime: '',
@@ -24,18 +30,57 @@ function AppointmentBooking() {
   const handleSubmit = (e) => {
     e.preventDefault()
 
-    if (formData.appointmentDate < today) {
+    const cleaned = {
+      registrationNumber: formData.registrationNumber.trim().toUpperCase(),
+      department: formData.department,
+      appointmentDate: formData.appointmentDate,
+      appointmentTime: formData.appointmentTime,
+      purpose: formData.purpose.trim(),
+    }
+
+    if (
+      !cleaned.registrationNumber ||
+      !cleaned.department ||
+      !cleaned.appointmentDate ||
+      !cleaned.appointmentTime ||
+      !cleaned.purpose
+    ) {
+      setError('Please complete all required fields.')
+      return
+    }
+
+    if (cleaned.appointmentDate < today) {
       setError('Please select today or a future date.')
       return
     }
 
-    setAppointment({ ...formData })
+    if (
+      cleaned.appointmentDate === today &&
+      cleaned.appointmentTime < getCurrentTimeHHMM()
+    ) {
+      setError('Please select an upcoming time for today.')
+      return
+    }
+
+    setAppointment(cleaned)
+
+    onRecordRequest?.({
+      type: 'appointment',
+      categoryLabel: 'Appointment Booking',
+      title: `${cleaned.department} — ${cleaned.appointmentDate} at ${cleaned.appointmentTime}`,
+      status: 'Scheduled',
+      statusTone: 'info',
+      details: [
+        { label: 'Registration Number', value: cleaned.registrationNumber },
+        { label: 'Purpose', value: cleaned.purpose },
+      ],
+    })
   }
 
   const handleReset = () => {
     setAppointment(null)
     setFormData({
-      registrationNumber: '',
+      registrationNumber: studentProfile.registrationNumber || '',
       department: '',
       appointmentDate: '',
       appointmentTime: '',
@@ -64,8 +109,9 @@ function AppointmentBooking() {
         </div>
       ) : (
         <form onSubmit={handleSubmit} className="service-form">
-          <label>Registration Number</label>
+          <label htmlFor="appt-reg-number">Registration Number</label>
           <input
+            id="appt-reg-number"
             type="text"
             name="registrationNumber"
             value={formData.registrationNumber}
@@ -74,8 +120,9 @@ function AppointmentBooking() {
             required
           />
 
-          <label>Department</label>
+          <label htmlFor="appt-department">Department</label>
           <select
+            id="appt-department"
             name="department"
             value={formData.department}
             onChange={handleChange}
@@ -89,27 +136,36 @@ function AppointmentBooking() {
             <option value="Admissions">Admissions</option>
           </select>
 
-          <label>Appointment Date</label>
-          <input
-            type="date"
-            name="appointmentDate"
-            value={formData.appointmentDate}
-            onChange={handleChange}
-            min={today}
-            required
-          />
+          <div className="form-row">
+            <div className="field-group">
+              <label htmlFor="appt-date">Appointment Date</label>
+              <input
+                id="appt-date"
+                type="date"
+                name="appointmentDate"
+                value={formData.appointmentDate}
+                onChange={handleChange}
+                min={today}
+                required
+              />
+            </div>
 
-          <label>Appointment Time</label>
-          <input
-            type="time"
-            name="appointmentTime"
-            value={formData.appointmentTime}
-            onChange={handleChange}
-            required
-          />
+            <div className="field-group">
+              <label htmlFor="appt-time">Appointment Time</label>
+              <input
+                id="appt-time"
+                type="time"
+                name="appointmentTime"
+                value={formData.appointmentTime}
+                onChange={handleChange}
+                required
+              />
+            </div>
+          </div>
 
-          <label>Purpose of Appointment</label>
+          <label htmlFor="appt-purpose">Purpose of Appointment</label>
           <textarea
+            id="appt-purpose"
             name="purpose"
             value={formData.purpose}
             onChange={handleChange}
@@ -118,7 +174,7 @@ function AppointmentBooking() {
             required
           />
 
-          {error && <p className="error-message">{error}</p>}
+          {error && <p className="error-message" role="alert">{error}</p>}
 
           <button type="submit">Book Appointment</button>
         </form>

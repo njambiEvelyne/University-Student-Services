@@ -1,9 +1,15 @@
-
 import { useState } from 'react'
 
-function DocumentRequest() {
+const DOCUMENT_TYPES = [
+  'Academic Transcript',
+  'Provisional Results',
+  'Graduation Letter',
+  'Completion Letter',
+]
+
+function DocumentRequest({ studentProfile = {}, onRecordRequest }) {
   const [formData, setFormData] = useState({
-    registrationNumber: '',
+    registrationNumber: studentProfile.registrationNumber || '',
     documentType: '',
     copies: '1',
     collectionMethod: '',
@@ -21,23 +27,45 @@ function DocumentRequest() {
   const handleSubmit = (e) => {
     e.preventDefault()
 
+    const registrationNumber = formData.registrationNumber.trim().toUpperCase()
     const numberOfCopies = Number(formData.copies)
+
+    if (!registrationNumber || !formData.documentType || !formData.collectionMethod) {
+      setError('Please complete all required fields.')
+      return
+    }
 
     if (!Number.isInteger(numberOfCopies) || numberOfCopies < 1) {
       setError('Please enter at least one copy.')
       return
     }
 
-    setRequest({
+    const submitted = {
       ...formData,
+      registrationNumber,
       totalCost: numberOfCopies * 200,
+    }
+
+    setRequest(submitted)
+
+    onRecordRequest?.({
+      type: 'documents',
+      categoryLabel: 'Academic Documents',
+      title: `${submitted.documentType} (${submitted.copies} ${numberOfCopies === 1 ? 'copy' : 'copies'})`,
+      status: 'Submitted',
+      statusTone: 'success',
+      details: [
+        { label: 'Registration Number', value: submitted.registrationNumber },
+        { label: 'Collection Method', value: submitted.collectionMethod },
+        { label: 'Total Cost', value: `KSh ${submitted.totalCost.toLocaleString()}` },
+      ],
     })
   }
 
   const handleReset = () => {
     setRequest(null)
     setFormData({
-      registrationNumber: '',
+      registrationNumber: studentProfile.registrationNumber || '',
       documentType: '',
       copies: '1',
       collectionMethod: '',
@@ -65,8 +93,9 @@ function DocumentRequest() {
         </div>
       ) : (
         <form onSubmit={handleSubmit} className="service-form">
-          <label>Registration Number</label>
+          <label htmlFor="doc-reg-number">Registration Number</label>
           <input
+            id="doc-reg-number"
             type="text"
             name="registrationNumber"
             value={formData.registrationNumber}
@@ -75,79 +104,62 @@ function DocumentRequest() {
             required
           />
 
-          <label>Document Type</label>
-          <div className="radio-group">
-            <label>
+          <fieldset className="form-fieldset">
+            <legend>Document Type</legend>
+            <div className="radio-group">
+              {DOCUMENT_TYPES.map((docType, index) => {
+                const inputId = `doc-type-${index}`
+                return (
+                  <label key={docType} htmlFor={inputId}>
+                    <input
+                      id={inputId}
+                      type="radio"
+                      name="documentType"
+                      value={docType}
+                      checked={formData.documentType === docType}
+                      onChange={handleChange}
+                      required={index === 0}
+                    />
+                    {docType}
+                  </label>
+                )
+              })}
+            </div>
+          </fieldset>
+
+          <div className="form-row">
+            <div className="field-group">
+              <label htmlFor="doc-copies">Number of Copies</label>
               <input
-                type="radio"
-                name="documentType"
-                value="Academic Transcript"
-                checked={formData.documentType === 'Academic Transcript'}
+                id="doc-copies"
+                type="number"
+                name="copies"
+                min="1"
+                value={formData.copies}
                 onChange={handleChange}
                 required
               />
-              Academic Transcript
-            </label>
+            </div>
 
-            <label>
-              <input
-                type="radio"
-                name="documentType"
-                value="Provisional Results"
-                checked={formData.documentType === 'Provisional Results'}
+            <div className="field-group">
+              <label htmlFor="doc-collection">Collection Method</label>
+              <select
+                id="doc-collection"
+                name="collectionMethod"
+                value={formData.collectionMethod}
                 onChange={handleChange}
-              />
-              Provisional Results
-            </label>
-
-            <label>
-              <input
-                type="radio"
-                name="documentType"
-                value="Graduation Letter"
-                checked={formData.documentType === 'Graduation Letter'}
-                onChange={handleChange}
-              />
-              Graduation Letter
-            </label>
-
-            <label>
-              <input
-                type="radio"
-                name="documentType"
-                value="Completion Letter"
-                checked={formData.documentType === 'Completion Letter'}
-                onChange={handleChange}
-              />
-              Completion Letter
-            </label>
+                required
+              >
+                <option value="">Select collection method</option>
+                <option value="Physical Collection">Physical Collection</option>
+                <option value="Email">Email</option>
+              </select>
+            </div>
           </div>
-
-          <label>Number of Copies</label>
-          <input
-            type="number"
-            name="copies"
-            min="1"
-            value={formData.copies}
-            onChange={handleChange}
-            required
-          />
-
-          <label>Collection Method</label>
-          <select
-            name="collectionMethod"
-            value={formData.collectionMethod}
-            onChange={handleChange}
-            required
-          >
-            <option value="">Select collection method</option>
-            <option value="Physical Collection">Physical Collection</option>
-            <option value="Email">Email</option>
-          </select>
 
           <p className="cost-note">Charge: KSh 200 per copy</p>
 
-          {error && <p className="error-message">{error}</p>}
+          {error && <p className="error-message" role="alert">{error}</p>}
 
           <button type="submit">Submit Document Request</button>
         </form>

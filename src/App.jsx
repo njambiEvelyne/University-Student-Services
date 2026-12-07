@@ -1,10 +1,17 @@
-
 import { useState } from 'react'
 import StudentRegistration from './components/StudentRegistration'
 import AppointmentBooking from './components/AppointmentBooking'
 import DocumentRequest from './components/DocumentRequest'
 import ICTSupport from './components/ICTSupport'
 import ServiceFeedback from './components/ServiceFeedback'
+import MyRequests from './components/MyRequests'
+import { ServiceIcon } from './components/ServiceIcons'
+import {
+  loadRequests,
+  loadStudentProfile,
+  saveRequests,
+  saveStudentProfile,
+} from './utils/storage'
 import './App.css'
 
 const services = [
@@ -12,49 +19,99 @@ const services = [
     id: 'registration',
     title: 'Student Registration',
     description: 'Register your student details and programme information.',
-    icon: '🎓',
   },
   {
     id: 'appointment',
     title: 'Appointment Booking',
     description: 'Schedule appointments with university departments.',
-    icon: '📅',
   },
   {
     id: 'documents',
     title: 'Academic Documents',
     description: 'Request transcripts and other academic documents.',
-    icon: '📄',
   },
   {
     id: 'ict',
     title: 'ICT Support',
     description: 'Report technical problems and get assistance.',
-    icon: '💻',
   },
   {
     id: 'feedback',
     title: 'Service Feedback',
     description: 'Rate university services and share your experience.',
-    icon: '💬',
   },
 ]
 
 function App() {
   const [activeService, setActiveService] = useState('dashboard')
+  const [studentProfile, setStudentProfile] = useState(() => loadStudentProfile())
+  const [requests, setRequests] = useState(() => loadRequests())
+
+  const handleProfileUpdate = (profile) => {
+    setStudentProfile(profile)
+    saveStudentProfile(profile)
+  }
+
+  const handleRecordRequest = (entry) => {
+    const newRecord = {
+      ...entry,
+      id: `${entry.type}-${Date.now()}`,
+      createdAt: new Date().toISOString(),
+    }
+
+    setRequests((prev) => {
+      const updated = [newRecord, ...prev]
+      saveRequests(updated)
+      return updated
+    })
+  }
+
+  const handleClearRequests = () => {
+    setRequests([])
+    saveRequests([])
+  }
 
   const renderService = () => {
     switch (activeService) {
       case 'registration':
-        return <StudentRegistration />
+        return (
+          <StudentRegistration
+            studentProfile={studentProfile}
+            onProfileUpdate={handleProfileUpdate}
+            onRecordRequest={handleRecordRequest}
+          />
+        )
       case 'appointment':
-        return <AppointmentBooking />
+        return (
+          <AppointmentBooking
+            studentProfile={studentProfile}
+            onRecordRequest={handleRecordRequest}
+          />
+        )
       case 'documents':
-        return <DocumentRequest />
+        return (
+          <DocumentRequest
+            studentProfile={studentProfile}
+            onRecordRequest={handleRecordRequest}
+          />
+        )
       case 'ict':
-        return <ICTSupport />
+        return (
+          <ICTSupport
+            studentProfile={studentProfile}
+            onRecordRequest={handleRecordRequest}
+          />
+        )
       case 'feedback':
-        return <ServiceFeedback />
+        return <ServiceFeedback onRecordRequest={handleRecordRequest} />
+      case 'requests':
+        return (
+          <MyRequests
+            requests={requests}
+            onClearRequests={handleClearRequests}
+            onNavigateService={setActiveService}
+          />
+        )
       default:
         return null
     }
@@ -63,17 +120,29 @@ function App() {
   return (
     <div className="app">
       <header className="navbar">
-        <div className="brand">
+        <button
+          type="button"
+          className="brand"
+          onClick={() => setActiveService('dashboard')}
+        >
           <span className="brand-icon">KU</span>
           <span>Kisii University</span>
-        </div>
+        </button>
 
-        <nav>
+        <nav className="nav-links" aria-label="Primary navigation">
           <button
+            type="button"
             className={activeService === 'dashboard' ? 'nav-link active' : 'nav-link'}
             onClick={() => setActiveService('dashboard')}
           >
             Home
+          </button>
+          <button
+            type="button"
+            className={activeService === 'requests' ? 'nav-link active' : 'nav-link'}
+            onClick={() => setActiveService('requests')}
+          >
+            My Requests{requests.length > 0 ? ` (${requests.length})` : ''}
           </button>
         </nav>
       </header>
@@ -83,10 +152,15 @@ function App() {
           <section className="welcome-section">
             <p className="eyebrow">STUDENT SERVICES PORTAL</p>
             <h1>Welcome to Kisii University</h1>
-            <p>
+            <p className="welcome-copy">
               Access university services conveniently from one place.
               Select a service below to get started.
             </p>
+            {studentProfile.registrationNumber && (
+              <p className="active-profile-note">
+                Active student: <strong>{studentProfile.fullName}</strong> ({studentProfile.registrationNumber})
+              </p>
+            )}
           </section>
 
           <section className="services-section">
@@ -98,11 +172,14 @@ function App() {
             <div className="service-grid">
               {services.map((service) => (
                 <button
+                  type="button"
                   key={service.id}
                   className="service-card"
                   onClick={() => setActiveService(service.id)}
                 >
-                  <span className="service-icon">{service.icon}</span>
+                  <span className="service-icon-box">
+                    <ServiceIcon type={service.id} />
+                  </span>
                   <h3>{service.title}</h3>
                   <p>{service.description}</p>
                   <span className="card-link">Access Service →</span>
@@ -114,6 +191,7 @@ function App() {
       ) : (
         <main className="form-page">
           <button
+            type="button"
             className="back-button"
             onClick={() => setActiveService('dashboard')}
           >

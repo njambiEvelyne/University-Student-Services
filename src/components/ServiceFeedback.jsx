@@ -1,7 +1,6 @@
-
 import { useState } from 'react'
 
-function ServiceFeedback() {
+function ServiceFeedback({ onRecordRequest }) {
   const [formData, setFormData] = useState({
     category: '',
     rating: '',
@@ -26,12 +25,40 @@ function ServiceFeedback() {
   const handleSubmit = (e) => {
     e.preventDefault()
 
+    if (!formData.category) {
+      setError('Please select a service category.')
+      return
+    }
+
     if (!formData.rating) {
       setError('Please select a satisfaction rating.')
       return
     }
 
-    setFeedback({ ...formData })
+    const submitted = {
+      ...formData,
+      comments: formData.comments.trim(),
+    }
+
+    setFeedback(submitted)
+
+    onRecordRequest?.({
+      type: 'feedback',
+      categoryLabel: 'Service Feedback',
+      title: `${submitted.category} — ${submitted.rating}/5`,
+      status: 'Recorded',
+      statusTone: 'success',
+      details: [
+        {
+          label: 'Submission',
+          value: submitted.anonymous ? 'Anonymous' : 'Identified',
+        },
+        {
+          label: 'Comments',
+          value: submitted.comments || 'No comments provided',
+        },
+      ],
+    })
   }
 
   const handleReset = () => {
@@ -64,8 +91,9 @@ function ServiceFeedback() {
         </div>
       ) : (
         <form onSubmit={handleSubmit} className="service-form">
-          <label>Service Category</label>
+          <label htmlFor="fb-category">Service Category</label>
           <select
+            id="fb-category"
             name="category"
             value={formData.category}
             onChange={handleChange}
@@ -79,25 +107,32 @@ function ServiceFeedback() {
             <option value="Student Affairs">Student Affairs</option>
           </select>
 
-          <label>Satisfaction Rating</label>
-          <div className="rating-options">
-            {[1, 2, 3, 4, 5].map((number) => (
-              <label key={number}>
-                <input
-                  type="radio"
-                  name="rating"
-                  value={number}
-                  checked={formData.rating === String(number)}
-                  onChange={handleChange}
-                  required
-                />
-                {number}
-              </label>
-            ))}
-          </div>
+          <fieldset className="form-fieldset">
+            <legend>Satisfaction Rating</legend>
+            <div className="rating-options">
+              {[1, 2, 3, 4, 5].map((number, index) => {
+                const inputId = `fb-rating-${number}`
+                return (
+                  <label key={number} htmlFor={inputId}>
+                    <input
+                      id={inputId}
+                      type="radio"
+                      name="rating"
+                      value={number}
+                      checked={formData.rating === String(number)}
+                      onChange={handleChange}
+                      required={index === 0}
+                    />
+                    {number}
+                  </label>
+                )
+              })}
+            </div>
+          </fieldset>
 
-          <label>Feedback Comments</label>
+          <label htmlFor="fb-comments">Feedback Comments</label>
           <textarea
+            id="fb-comments"
             name="comments"
             value={formData.comments}
             onChange={handleChange}
@@ -110,8 +145,9 @@ function ServiceFeedback() {
             {formData.comments.length}/500 characters
           </p>
 
-          <label className="checkbox-label">
+          <label className="checkbox-label" htmlFor="fb-anonymous">
             <input
+              id="fb-anonymous"
               type="checkbox"
               name="anonymous"
               checked={formData.anonymous}
@@ -120,7 +156,7 @@ function ServiceFeedback() {
             Submit feedback anonymously
           </label>
 
-          {error && <p className="error-message">{error}</p>}
+          {error && <p className="error-message" role="alert">{error}</p>}
 
           <button type="submit">Submit Feedback</button>
         </form>
