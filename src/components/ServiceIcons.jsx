@@ -1,7 +1,7 @@
-export function ServiceIcon({ type }) {
+export function ServiceIcon({ type, size = 22 }) {
   const shared = {
-    width: 22,
-    height: 22,
+    width: size,
+    height: size,
     viewBox: '0 0 24 24',
     fill: 'none',
     stroke: 'currentColor',
@@ -12,6 +12,23 @@ export function ServiceIcon({ type }) {
   }
 
   switch (type) {
+    case 'dashboard':
+      return (
+        <svg {...shared}>
+          <rect x="3" y="3" width="7" height="7" rx="1.5" />
+          <rect x="14" y="3" width="7" height="7" rx="1.5" />
+          <rect x="3" y="14" width="7" height="7" rx="1.5" />
+          <rect x="14" y="14" width="7" height="7" rx="1.5" />
+        </svg>
+      )
+    case 'requests':
+      return (
+        <svg {...shared}>
+          <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2" />
+          <rect x="9" y="3" width="6" height="4" rx="1" />
+          <path d="M9 12h6M9 16h4" />
+        </svg>
+      )
     case 'registration':
       return (
         <svg {...shared}>
