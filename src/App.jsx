@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link, NavLink, Navigate, Route, Routes } from 'react-router-dom'
 import StudentRegistration from './components/StudentRegistration'
 import AppointmentBooking from './components/AppointmentBooking'
 import DocumentRequest from './components/DocumentRequest'
@@ -17,41 +18,97 @@ import './App.css'
 const services = [
   {
     id: 'registration',
+    path: '/registration',
     title: 'Student Registration',
     description: 'Register your student details and programme information.',
   },
   {
     id: 'appointment',
+    path: '/appointments',
     title: 'Appointment Booking',
     description: 'Schedule appointments with university departments.',
   },
   {
     id: 'documents',
+    path: '/documents',
     title: 'Academic Documents',
     description: 'Request transcripts and other academic documents.',
   },
   {
     id: 'ict',
+    path: '/ict-support',
     title: 'ICT Support',
     description: 'Report technical problems and get assistance.',
   },
   {
     id: 'feedback',
+    path: '/feedback',
     title: 'Service Feedback',
     description: 'Rate university services and share your experience.',
   },
 ]
 
+function FormPage({ children }) {
+  return (
+    <main className="form-page">
+      <Link to="/" className="back-button">
+        ← Back to Dashboard
+      </Link>
+      {children}
+    </main>
+  )
+}
+
+function Dashboard({ studentProfile }) {
+  return (
+    <main className="dashboard">
+      <section className="welcome-section">
+        <p className="eyebrow">STUDENT SERVICES PORTAL</p>
+        <h1>Welcome to Kisii University</h1>
+        <p className="welcome-copy">
+          Access university services conveniently from one place.
+          Select a service from the sidebar or below to get started.
+        </p>
+        {studentProfile.registrationNumber && (
+          <p className="active-profile-note">
+            Active student: <strong>{studentProfile.fullName}</strong> ({studentProfile.registrationNumber})
+          </p>
+        )}
+      </section>
+
+      <section className="services-section">
+        <div className="section-heading">
+          <h2>Our Services</h2>
+          <p>Choose the service you would like to access.</p>
+        </div>
+
+        <div className="service-grid">
+          {services.map((service) => (
+            <Link
+              key={service.id}
+              to={service.path}
+              className="service-card"
+            >
+              <span className="service-icon-box">
+                <ServiceIcon type={service.id} />
+              </span>
+              <h3>{service.title}</h3>
+              <p>{service.description}</p>
+              <span className="card-link">Access Service →</span>
+            </Link>
+          ))}
+        </div>
+      </section>
+    </main>
+  )
+}
+
 function App() {
-  const [activeService, setActiveService] = useState('dashboard')
   const [isSidebarOpen, setIsSidebarOpen] = useState(false)
   const [studentProfile, setStudentProfile] = useState(() => loadStudentProfile())
   const [requests, setRequests] = useState(() => loadRequests())
 
-  const handleSelectView = (viewId) => {
-    setActiveService(viewId)
-    setIsSidebarOpen(false)
-  }
+  const closeSidebar = () => setIsSidebarOpen(false)
 
   const handleProfileUpdate = (profile) => {
     setStudentProfile(profile)
@@ -75,52 +132,6 @@ function App() {
   const handleClearRequests = () => {
     setRequests([])
     saveRequests([])
-  }
-
-  const renderService = () => {
-    switch (activeService) {
-      case 'registration':
-        return (
-          <StudentRegistration
-            studentProfile={studentProfile}
-            onProfileUpdate={handleProfileUpdate}
-            onRecordRequest={handleRecordRequest}
-          />
-        )
-      case 'appointment':
-        return (
-          <AppointmentBooking
-            studentProfile={studentProfile}
-            onRecordRequest={handleRecordRequest}
-          />
-        )
-      case 'documents':
-        return (
-          <DocumentRequest
-            studentProfile={studentProfile}
-            onRecordRequest={handleRecordRequest}
-          />
-        )
-      case 'ict':
-        return (
-          <ICTSupport
-            studentProfile={studentProfile}
-            onRecordRequest={handleRecordRequest}
-          />
-        )
-      case 'feedback':
-        return <ServiceFeedback onRecordRequest={handleRecordRequest} />
-      case 'requests':
-        return (
-          <MyRequests
-            requests={requests}
-            onClearRequests={handleClearRequests}
-            onNavigateService={handleSelectView}
-          />
-        )
-      default:
-        return null
-    }
   }
 
   return (
@@ -148,31 +159,28 @@ function App() {
             </svg>
           </button>
 
-          <button
-            type="button"
-            className="brand"
-            onClick={() => handleSelectView('dashboard')}
-          >
+          <Link to="/" className="brand" onClick={closeSidebar}>
             <span className="brand-icon">KU</span>
             <span>Kisii University</span>
-          </button>
+          </Link>
         </div>
 
         <nav className="nav-links" aria-label="Primary navigation">
-          <button
-            type="button"
-            className={activeService === 'dashboard' ? 'nav-link active' : 'nav-link'}
-            onClick={() => handleSelectView('dashboard')}
+          <NavLink
+            to="/"
+            end
+            className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')}
+            onClick={closeSidebar}
           >
             Home
-          </button>
-          <button
-            type="button"
-            className={activeService === 'requests' ? 'nav-link active' : 'nav-link'}
-            onClick={() => handleSelectView('requests')}
+          </NavLink>
+          <NavLink
+            to="/requests"
+            className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')}
+            onClick={closeSidebar}
           >
             My Requests{requests.length > 0 ? ` (${requests.length})` : ''}
-          </button>
+          </NavLink>
         </nav>
       </header>
 
@@ -181,7 +189,7 @@ function App() {
           <div
             className="sidebar-backdrop"
             aria-hidden="true"
-            onClick={() => setIsSidebarOpen(false)}
+            onClick={closeSidebar}
           />
         )}
 
@@ -195,7 +203,7 @@ function App() {
               type="button"
               className="sidebar-close-button"
               aria-label="Close sidebar"
-              onClick={() => setIsSidebarOpen(false)}
+              onClick={closeSidebar}
             >
               ✕
             </button>
@@ -205,30 +213,27 @@ function App() {
             <p className="sidebar-heading">Portal</p>
             <ul className="sidebar-list">
               <li>
-                <button
-                  type="button"
-                  className={
-                    activeService === 'dashboard'
-                      ? 'sidebar-item active'
-                      : 'sidebar-item'
+                <NavLink
+                  to="/"
+                  end
+                  className={({ isActive }) =>
+                    isActive ? 'sidebar-item active' : 'sidebar-item'
                   }
-                  onClick={() => handleSelectView('dashboard')}
+                  onClick={closeSidebar}
                 >
                   <span className="sidebar-item-icon">
                     <ServiceIcon type="dashboard" size={18} />
                   </span>
                   <span>Dashboard</span>
-                </button>
+                </NavLink>
               </li>
               <li>
-                <button
-                  type="button"
-                  className={
-                    activeService === 'requests'
-                      ? 'sidebar-item active'
-                      : 'sidebar-item'
+                <NavLink
+                  to="/requests"
+                  className={({ isActive }) =>
+                    isActive ? 'sidebar-item active' : 'sidebar-item'
                   }
-                  onClick={() => handleSelectView('requests')}
+                  onClick={closeSidebar}
                 >
                   <span className="sidebar-item-icon">
                     <ServiceIcon type="requests" size={18} />
@@ -237,7 +242,7 @@ function App() {
                   {requests.length > 0 && (
                     <span className="sidebar-count">{requests.length}</span>
                   )}
-                </button>
+                </NavLink>
               </li>
             </ul>
           </div>
@@ -247,20 +252,18 @@ function App() {
             <ul className="sidebar-list">
               {services.map((service) => (
                 <li key={service.id}>
-                  <button
-                    type="button"
-                    className={
-                      activeService === service.id
-                        ? 'sidebar-item active'
-                        : 'sidebar-item'
+                  <NavLink
+                    to={service.path}
+                    className={({ isActive }) =>
+                      isActive ? 'sidebar-item active' : 'sidebar-item'
                     }
-                    onClick={() => handleSelectView(service.id)}
+                    onClick={closeSidebar}
                   >
                     <span className="sidebar-item-icon">
                       <ServiceIcon type={service.id} size={18} />
                     </span>
                     <span>{service.title}</span>
-                  </button>
+                  </NavLink>
                 </li>
               ))}
             </ul>
@@ -268,59 +271,77 @@ function App() {
         </aside>
 
         <div className="portal-main">
-          {activeService === 'dashboard' ? (
-            <main className="dashboard">
-              <section className="welcome-section">
-                <p className="eyebrow">STUDENT SERVICES PORTAL</p>
-                <h1>Welcome to Kisii University</h1>
-                <p className="welcome-copy">
-                  Access university services conveniently from one place.
-                  Select a service from the sidebar or below to get started.
-                </p>
-                {studentProfile.registrationNumber && (
-                  <p className="active-profile-note">
-                    Active student: <strong>{studentProfile.fullName}</strong> ({studentProfile.registrationNumber})
-                  </p>
-                )}
-              </section>
-
-              <section className="services-section">
-                <div className="section-heading">
-                  <h2>Our Services</h2>
-                  <p>Choose the service you would like to access.</p>
-                </div>
-
-                <div className="service-grid">
-                  {services.map((service) => (
-                    <button
-                      type="button"
-                      key={service.id}
-                      className="service-card"
-                      onClick={() => handleSelectView(service.id)}
-                    >
-                      <span className="service-icon-box">
-                        <ServiceIcon type={service.id} />
-                      </span>
-                      <h3>{service.title}</h3>
-                      <p>{service.description}</p>
-                      <span className="card-link">Access Service →</span>
-                    </button>
-                  ))}
-                </div>
-              </section>
-            </main>
-          ) : (
-            <main className="form-page">
-              <button
-                type="button"
-                className="back-button"
-                onClick={() => handleSelectView('dashboard')}
-              >
-                ← Back to Dashboard
-              </button>
-              {renderService()}
-            </main>
-          )}
+          <Routes>
+            <Route
+              path="/"
+              element={<Dashboard studentProfile={studentProfile} />}
+            />
+            <Route
+              path="/registration"
+              element={
+                <FormPage>
+                  <StudentRegistration
+                    studentProfile={studentProfile}
+                    onProfileUpdate={handleProfileUpdate}
+                    onRecordRequest={handleRecordRequest}
+                  />
+                </FormPage>
+              }
+            />
+            <Route
+              path="/appointments"
+              element={
+                <FormPage>
+                  <AppointmentBooking
+                    studentProfile={studentProfile}
+                    onRecordRequest={handleRecordRequest}
+                  />
+                </FormPage>
+              }
+            />
+            <Route
+              path="/documents"
+              element={
+                <FormPage>
+                  <DocumentRequest
+                    studentProfile={studentProfile}
+                    onRecordRequest={handleRecordRequest}
+                  />
+                </FormPage>
+              }
+            />
+            <Route
+              path="/ict-support"
+              element={
+                <FormPage>
+                  <ICTSupport
+                    studentProfile={studentProfile}
+                    onRecordRequest={handleRecordRequest}
+                  />
+                </FormPage>
+              }
+            />
+            <Route
+              path="/feedback"
+              element={
+                <FormPage>
+                  <ServiceFeedback onRecordRequest={handleRecordRequest} />
+                </FormPage>
+              }
+            />
+            <Route
+              path="/requests"
+              element={
+                <FormPage>
+                  <MyRequests
+                    requests={requests}
+                    onClearRequests={handleClearRequests}
+                  />
+                </FormPage>
+              }
+            />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
         </div>
       </div>
 

@@ -1,5 +1,9 @@
 import { useState } from 'react'
-import { EMAIL_REGEX } from '../utils/storage'
+import {
+  isValidEmail,
+  isValidRegistrationNumber,
+  normalizeRegistrationNumber,
+} from '../utils/validation'
 
 function StudentRegistration({
   studentProfile = {},
@@ -28,7 +32,7 @@ function StudentRegistration({
 
     const cleaned = {
       fullName: formData.fullName.trim(),
-      registrationNumber: formData.registrationNumber.trim().toUpperCase(),
+      registrationNumber: normalizeRegistrationNumber(formData.registrationNumber),
       email: formData.email.trim(),
       programme: formData.programme,
       yearOfStudy: formData.yearOfStudy,
@@ -45,7 +49,12 @@ function StudentRegistration({
       return
     }
 
-    if (!EMAIL_REGEX.test(cleaned.email)) {
+    if (!isValidRegistrationNumber(cleaned.registrationNumber)) {
+      setError('Please enter a valid registration number (e.g. IN13/00123/23).')
+      return
+    }
+
+    if (!isValidEmail(cleaned.email)) {
       setError('Please enter a valid email address.')
       return
     }
@@ -105,7 +114,7 @@ function StudentRegistration({
           </button>
         </div>
       ) : (
-        <form onSubmit={handleSubmit} className="service-form">
+        <form onSubmit={handleSubmit} className="service-form" noValidate>
           <label htmlFor="reg-full-name">Full Name</label>
           <input
             id="reg-full-name"

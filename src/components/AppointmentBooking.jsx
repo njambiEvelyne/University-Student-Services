@@ -1,11 +1,13 @@
 import { useState } from 'react'
-
-function getCurrentTimeHHMM() {
-  const now = new Date()
-  const hours = String(now.getHours()).padStart(2, '0')
-  const minutes = String(now.getMinutes()).padStart(2, '0')
-  return `${hours}:${minutes}`
-}
+import {
+  OFFICE_HOURS_END,
+  OFFICE_HOURS_START,
+  getCurrentTimeHHMM,
+  isValidRegistrationNumber,
+  isWeekday,
+  isWithinOfficeHours,
+  normalizeRegistrationNumber,
+} from '../utils/validation'
 
 function AppointmentBooking({ studentProfile = {}, onRecordRequest }) {
   const [formData, setFormData] = useState({
@@ -31,7 +33,7 @@ function AppointmentBooking({ studentProfile = {}, onRecordRequest }) {
     e.preventDefault()
 
     const cleaned = {
-      registrationNumber: formData.registrationNumber.trim().toUpperCase(),
+      registrationNumber: normalizeRegistrationNumber(formData.registrationNumber),
       department: formData.department,
       appointmentDate: formData.appointmentDate,
       appointmentTime: formData.appointmentTime,
@@ -49,8 +51,23 @@ function AppointmentBooking({ studentProfile = {}, onRecordRequest }) {
       return
     }
 
+    if (!isValidRegistrationNumber(cleaned.registrationNumber)) {
+      setError('Please enter a valid registration number (e.g. IN13/00123/23).')
+      return
+    }
+
     if (cleaned.appointmentDate < today) {
       setError('Please select today or a future date.')
+      return
+    }
+
+    if (!isWeekday(cleaned.appointmentDate)) {
+      setError('Appointments are available Monday to Friday only.')
+      return
+    }
+
+    if (!isWithinOfficeHours(cleaned.appointmentTime)) {
+      setError('Please select a time within office hours (8:00 AM – 5:00 PM).')
       return
     }
 
@@ -108,7 +125,7 @@ function AppointmentBooking({ studentProfile = {}, onRecordRequest }) {
           <button type="button" onClick={handleReset}>Book Another Appointment</button>
         </div>
       ) : (
-        <form onSubmit={handleSubmit} className="service-form">
+        <form onSubmit={handleSubmit} className="service-form" noValidate>
           <label htmlFor="appt-reg-number">Registration Number</label>
           <input
             id="appt-reg-number"
@@ -116,7 +133,7 @@ function AppointmentBooking({ studentProfile = {}, onRecordRequest }) {
             name="registrationNumber"
             value={formData.registrationNumber}
             onChange={handleChange}
-            placeholder="Enter registration number"
+            placeholder="e.g. IN13/00123/23"
             required
           />
 
@@ -158,10 +175,14 @@ function AppointmentBooking({ studentProfile = {}, onRecordRequest }) {
                 name="appointmentTime"
                 value={formData.appointmentTime}
                 onChange={handleChange}
+                min={OFFICE_HOURS_START}
+                max={OFFICE_HOURS_END}
                 required
               />
             </div>
           </div>
+
+          <p className="cost-note">Office hours: Monday – Friday, 8:00 AM – 5:00 PM</p>
 
           <label htmlFor="appt-purpose">Purpose of Appointment</label>
           <textarea

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { EMAIL_REGEX } from '../utils/storage'
+import { isValidEmail } from '../utils/validation'
 
 function ICTSupport({ studentProfile = {}, onRecordRequest }) {
   const [formData, setFormData] = useState({
@@ -38,7 +38,7 @@ function ICTSupport({ studentProfile = {}, onRecordRequest }) {
       return
     }
 
-    if (!EMAIL_REGEX.test(cleaned.email)) {
+    if (!isValidEmail(cleaned.email)) {
       setError('Please enter a valid student email address.')
       return
     }
@@ -97,7 +97,7 @@ function ICTSupport({ studentProfile = {}, onRecordRequest }) {
           <button type="button" onClick={handleReset}>Submit Another Request</button>
         </div>
       ) : (
-        <form onSubmit={handleSubmit} className="service-form">
+        <form onSubmit={handleSubmit} className="service-form" noValidate>
           <label htmlFor="ict-email">Student Email</label>
           <input
             id="ict-email"

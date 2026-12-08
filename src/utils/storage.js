@@ -1,8 +1,6 @@
 const PROFILE_STORAGE_KEY = 'ku_student_profile_v1'
 const REQUESTS_STORAGE_KEY = 'ku_service_requests_v1'
 
-export const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-
 function readJson(key, fallback) {
   try {
     const raw = window.localStorage.getItem(key)

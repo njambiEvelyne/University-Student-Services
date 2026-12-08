@@ -90,7 +90,7 @@ function ServiceFeedback({ onRecordRequest }) {
           <button type="button" onClick={handleReset}>Submit More Feedback</button>
         </div>
       ) : (
-        <form onSubmit={handleSubmit} className="service-form">
+        <form onSubmit={handleSubmit} className="service-form" noValidate>
           <label htmlFor="fb-category">Service Category</label>
           <select
             id="fb-category"

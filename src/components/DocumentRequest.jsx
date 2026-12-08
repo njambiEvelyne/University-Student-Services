@@ -1,4 +1,8 @@
 import { useState } from 'react'
+import {
+  isValidRegistrationNumber,
+  normalizeRegistrationNumber,
+} from '../utils/validation'
 
 const DOCUMENT_TYPES = [
   'Academic Transcript',
@@ -27,11 +31,16 @@ function DocumentRequest({ studentProfile = {}, onRecordRequest }) {
   const handleSubmit = (e) => {
     e.preventDefault()
 
-    const registrationNumber = formData.registrationNumber.trim().toUpperCase()
+    const registrationNumber = normalizeRegistrationNumber(formData.registrationNumber)
     const numberOfCopies = Number(formData.copies)
 
     if (!registrationNumber || !formData.documentType || !formData.collectionMethod) {
       setError('Please complete all required fields.')
+      return
+    }
+
+    if (!isValidRegistrationNumber(registrationNumber)) {
+      setError('Please enter a valid registration number (e.g. IN13/00123/23).')
       return
     }
 
@@ -92,7 +101,7 @@ function DocumentRequest({ studentProfile = {}, onRecordRequest }) {
           <button type="button" onClick={handleReset}>Make Another Request</button>
         </div>
       ) : (
-        <form onSubmit={handleSubmit} className="service-form">
+        <form onSubmit={handleSubmit} className="service-form" noValidate>
           <label htmlFor="doc-reg-number">Registration Number</label>
           <input
             id="doc-reg-number"
@@ -100,7 +109,7 @@ function DocumentRequest({ studentProfile = {}, onRecordRequest }) {
             name="registrationNumber"
             value={formData.registrationNumber}
             onChange={handleChange}
-            placeholder="Enter registration number"
+            placeholder="e.g. IN13/00123/23"
             required
           />
 

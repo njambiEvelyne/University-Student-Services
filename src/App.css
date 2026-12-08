@@ -11,6 +11,11 @@ body {
   line-height: 1.5;
 }
 
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
 button,
 input,
 select,
@@ -18,6 +23,7 @@ textarea {
   font: inherit;
 }
 
+a:focus-visible,
 button:focus-visible,
 input:focus-visible,
 select:focus-visible,
@@ -359,6 +365,7 @@ textarea:focus-visible {
 }
 
 .back-button {
+  display: inline-block;
   background: transparent;
   border: none;
   color: #1763ad;
@@ -461,6 +468,7 @@ textarea:focus-visible {
 .service-form button,
 .result-card button,
 .primary-button {
+  display: inline-block;
   background: #1763ad;
   color: #ffffff;
   border: none;

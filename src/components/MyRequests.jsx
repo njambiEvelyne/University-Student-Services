@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { formatSubmittedAt } from '../utils/storage'
 
 const FILTER_OPTIONS = [
@@ -10,7 +11,7 @@ const FILTER_OPTIONS = [
   { id: 'feedback', label: 'Feedback' },
 ]
 
-function MyRequests({ requests, onClearRequests, onNavigateService }) {
+function MyRequests({ requests, onClearRequests }) {
   const [filter, setFilter] = useState('all')
 
   const visibleRequests =
@@ -61,13 +62,9 @@ function MyRequests({ requests, onClearRequests, onNavigateService }) {
             Submitted registrations, appointments, document requests, ICT tickets, and
             feedback will appear here automatically.
           </p>
-          <button
-            type="button"
-            className="primary-button"
-            onClick={() => onNavigateService('dashboard')}
-          >
+          <Link to="/" className="primary-button">
             Browse Services
-          </button>
+          </Link>
         </div>
       ) : visibleRequests.length === 0 ? (
         <div className="empty-state">

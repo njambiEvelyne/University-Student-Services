@@ -37,7 +37,7 @@ This document outlines the current architecture of the **University Student Serv
   - Enforce `.trim()` on text/textarea inputs in `AppointmentBooking.jsx`, `DocumentRequest.jsx`, and `ICTSupport.jsx` so whitespace-only submissions are rejected.
   - Validate student email format in `ICTSupport.jsx` (matching `StudentRegistration.jsx`).
   - In `AppointmentBooking.jsx`, block past times when `appointmentDate === today`.
-- [ ] **Extended domain validation:**
+- [x] **Extended domain validation:**
   - Add registration number format validation across `StudentRegistration.jsx`, `AppointmentBooking.jsx`, and `DocumentRequest.jsx`.
   - Restrict bookings in `AppointmentBooking.jsx` to university office hours and weekdays.
 
@@ -46,8 +46,8 @@ This document outlines the current architecture of the **University Student Serv
 ### Phase 2 — Automated Testing
 **Goal:** Catch regressions automatically before committing or deploying.
 
-- [ ] **Set up Vitest + React Testing Library** and add a `test` script in `package.json`.
-- [ ] **Add component & logic tests for:**
+- [x] **Set up Vitest + React Testing Library** and add a `test` script in `package.json`.
+- [x] **Add component & logic tests for:**
   - Dashboard navigation and switching between services in `App.jsx`.
   - Required-field and email validation in `StudentRegistration.jsx`.
   - Past-date rejection in `AppointmentBooking.jsx`.
@@ -60,9 +60,9 @@ This document outlines the current architecture of the **University Student Serv
 ### Phase 3 — Routing, Shared State & Persistence
 **Goal:** Make navigation browser-friendly and stop losing submissions when navigating or refreshing.
 
-- [ ] **URL Routing (`react-router-dom`):**
-  - Replace the single `activeService` state switch in `App.jsx` with routes (`/`, `/registration`, `/appointments`, `/documents`, `/ict-support`, `/feedback`) so browser Back/Forward buttons and direct links work.
-  - Add quick navigation links in the `<header className="navbar">`.
+- [x] **URL Routing (`react-router-dom`):**
+  - Replace the single `activeService` state switch in `App.jsx` with routes (`/`, `/registration`, `/appointments`, `/documents`, `/ict-support`, `/feedback`, `/requests`) so browser Back/Forward buttons and direct links work.
+  - Add quick navigation links in the `<header className="navbar">` and services sidebar.
 - [x] **Shared Student Profile Pre-fill:**
   - Store registered student details in `localStorage` (`src/utils/storage.js`) so `registrationNumber` and `email` auto-fill across `AppointmentBooking.jsx`, `DocumentRequest.jsx`, and `ICTSupport.jsx`.
 - [x] **Local Persistence & Request History:**
