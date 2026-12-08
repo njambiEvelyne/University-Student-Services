@@ -43,7 +43,7 @@ This document outlines the current architecture of the **University Student Serv
 
 ---
 
-### Phase 2 — Automated Testing
+### Phase 2 — Automated Testing  
 **Goal:** Catch regressions automatically before committing or deploying.
 
 - [x] **Set up Vitest + React Testing Library** and add a `test` script in `package.json`.
