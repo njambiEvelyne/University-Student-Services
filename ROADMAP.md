@@ -18,6 +18,33 @@ This document outlines the current architecture of the **University Student Serv
 
 ---
 
+## Frontend Refresh — Workstreams
+
+The frontend work is divided into four coordinated sub-programmes. Each can be
+reviewed independently while preserving the existing React, Vite, router, and
+local-storage setup.
+
+1. **Portal structure and navigation**
+   - Extract the dashboard, shared navigation, and service catalogue from the
+     application shell.
+   - Keep route definitions and shared profile/request state in the app shell.
+   - Preserve direct URLs, browser navigation, and mobile menu behavior.
+2. **Service workflows**
+   - Connect document pricing and collection fees to the existing service
+     configuration.
+   - Use department-specific appointment slots and prevent duplicate bookings.
+   - Keep validation and confirmation states consistent across forms.
+3. **Request history and service insights**
+   - Add useful ICT request search/filter controls to request history.
+   - Surface feedback volume and average rating from saved feedback.
+   - Keep empty and filtered-empty states clear.
+4. **Accessibility, responsive polish, and verification**
+   - Improve keyboard access, focus visibility, and small-screen layouts.
+   - Add focused UI tests for the changed workflows.
+   - Refresh project documentation and verify lint, tests, and production build.
+
+---
+
 ## Improvement Phases
 
 ### Phase 1 — Cleanup, Accessibility & Form Validation (Quick Wins)

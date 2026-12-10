@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import { calculateFeedbackSummary } from '../utils/servicesConfig'
 import { formatSubmittedAt } from '../utils/storage'
 
 const FILTER_OPTIONS = [
@@ -11,13 +12,43 @@ const FILTER_OPTIONS = [
   { id: 'feedback', label: 'Feedback' },
 ]
 
+function getRequestDetails(request) {
+  return Array.isArray(request.details) ? request.details : []
+}
+
 function MyRequests({ requests, onClearRequests }) {
   const [filter, setFilter] = useState('all')
+  const [search, setSearch] = useState('')
+  const [priority, setPriority] = useState('all')
 
-  const visibleRequests =
+  const serviceRequests =
     filter === 'all'
       ? requests
       : requests.filter((item) => item.type === filter)
+  const normalizedSearch = search.trim().toLowerCase()
+  const visibleRequests = serviceRequests.filter((item) => {
+    const details = getRequestDetails(item)
+    const matchesSearch =
+      !normalizedSearch ||
+      [
+        item.id,
+        item.title,
+        item.categoryLabel,
+        ...details.flatMap((detail) => [detail.label, detail.value]),
+      ]
+        .join(' ')
+        .toLowerCase()
+        .includes(normalizedSearch)
+    const itemPriority = details.find(
+      (detail) => detail.label === 'Priority',
+    )?.value || ''
+
+    return (
+      matchesSearch &&
+      (filter !== 'ict' || priority === 'all' || itemPriority === priority)
+    )
+  })
+  const feedbackSummary = calculateFeedbackSummary(requests)
 
   return (
     <section className="service-container">
@@ -38,20 +69,61 @@ function MyRequests({ requests, onClearRequests }) {
         )}
       </div>
 
+      {feedbackSummary.count > 0 && (
+        <section className="feedback-summary" aria-label="Feedback summary">
+          <h3>Feedback at a glance</h3>
+          <p>
+            <strong>{feedbackSummary.count}</strong>{' '}
+            {feedbackSummary.count === 1 ? 'rating submitted' : 'ratings submitted'}
+          </p>
+          <p>
+            Average satisfaction:{' '}
+            <strong>{feedbackSummary.averageRating} / 5</strong>
+          </p>
+        </section>
+      )}
+
       {requests.length > 0 && (
-        <div className="filter-bar" role="tablist" aria-label="Filter requests by service">
-          {FILTER_OPTIONS.map((option) => (
-            <button
-              key={option.id}
-              type="button"
-              role="tab"
-              aria-selected={filter === option.id}
-              className={filter === option.id ? 'filter-tab active' : 'filter-tab'}
-              onClick={() => setFilter(option.id)}
-            >
-              {option.label}
-            </button>
-          ))}
+        <div className="request-controls">
+          <label className="request-search">
+            <span>Search requests</span>
+            <input
+              type="search"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              placeholder="Reference number, service, or detail"
+            />
+          </label>
+
+          <div className="filter-bar" role="tablist" aria-label="Filter requests by service">
+            {FILTER_OPTIONS.map((option) => (
+              <button
+                key={option.id}
+                type="button"
+                role="tab"
+                aria-selected={filter === option.id}
+                className={filter === option.id ? 'filter-tab active' : 'filter-tab'}
+                onClick={() => setFilter(option.id)}
+              >
+                {option.label}
+              </button>
+            ))}
+          </div>
+
+          {filter === 'ict' && (
+            <label className="request-priority">
+              <span>Priority</span>
+              <select
+                value={priority}
+                onChange={(event) => setPriority(event.target.value)}
+              >
+                <option value="all">All priorities</option>
+                <option value="Low">Low</option>
+                <option value="Medium">Medium</option>
+                <option value="High">High</option>
+              </select>
+            </label>
+          )}
         </div>
       )}
 
@@ -68,7 +140,7 @@ function MyRequests({ requests, onClearRequests }) {
         </div>
       ) : visibleRequests.length === 0 ? (
         <div className="empty-state">
-          <p>No records found under this category.</p>
+          <p>No requests match these filters.</p>
         </div>
       ) : (
         <div className="requests-list">
@@ -85,7 +157,7 @@ function MyRequests({ requests, onClearRequests }) {
               </div>
 
               <div className="request-details">
-                {item.details.map((detail) => (
+                {getRequestDetails(item).map((detail) => (
                   <p key={detail.label}>
                     <strong>{detail.label}:</strong> {detail.value}
                   </p>

@@ -572,11 +572,61 @@ textarea:focus-visible {
   gap: 16px;
 }
 
+.feedback-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 24px;
+  margin-bottom: 20px;
+  padding: 14px 18px;
+  border: 1px solid #dfe6f0;
+  border-radius: 8px;
+  background: #f8fafc;
+  color: #3d4d63;
+  font-size: 14px;
+}
+
+.feedback-summary h3 {
+  width: 100%;
+  color: #123b70;
+  font-size: 15px;
+}
+
 .filter-bar {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
   margin-bottom: 22px;
+}
+
+.request-controls {
+  display: grid;
+  grid-template-columns: minmax(220px, 1fr) 2fr auto;
+  align-items: end;
+  gap: 14px;
+  margin-bottom: 22px;
+}
+
+.request-search,
+.request-priority {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: #3d4d63;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.request-search input,
+.request-priority select {
+  min-width: 0;
+  padding: 9px 11px;
+  border: 1px solid #cfd8e3;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #263449;
+  font: inherit;
+  font-weight: 400;
 }
 
 .filter-tab {
@@ -787,6 +837,10 @@ textarea:focus-visible {
 
   .requests-header {
     flex-direction: column;
+  }
+
+  .request-controls {
+    grid-template-columns: 1fr;
   }
 
   .rating-options {
