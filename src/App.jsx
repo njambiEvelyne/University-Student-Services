@@ -7,6 +7,7 @@ import ICTSupport from './components/ICTSupport'
 import ServiceFeedback from './components/ServiceFeedback'
 import MyRequests from './components/MyRequests'
 import { ServiceIcon } from './components/ServiceIcons'
+import { SERVICES } from './config/services'
 import {
   loadRequests,
   loadStudentProfile,
@@ -14,39 +15,6 @@ import {
   saveStudentProfile,
 } from './utils/storage'
 import './App.css'
-
-const services = [
-  {
-    id: 'registration',
-    path: '/registration',
-    title: 'Student Registration',
-    description: 'Register your student details and programme information.',
-  },
-  {
-    id: 'appointment',
-    path: '/appointments',
-    title: 'Appointment Booking',
-    description: 'Schedule appointments with university departments.',
-  },
-  {
-    id: 'documents',
-    path: '/documents',
-    title: 'Academic Documents',
-    description: 'Request transcripts and other academic documents.',
-  },
-  {
-    id: 'ict',
-    path: '/ict-support',
-    title: 'ICT Support',
-    description: 'Report technical problems and get assistance.',
-  },
-  {
-    id: 'feedback',
-    path: '/feedback',
-    title: 'Service Feedback',
-    description: 'Rate university services and share your experience.',
-  },
-]
 
 function FormPage({ children }) {
   return (
@@ -83,7 +51,7 @@ function Dashboard({ studentProfile }) {
         </div>
 
         <div className="service-grid">
-          {services.map((service) => (
+          {SERVICES.map((service) => (
             <Link
               key={service.id}
               to={service.path}
@@ -250,7 +218,7 @@ function App() {
           <div className="sidebar-section">
             <p className="sidebar-heading">Student Services</p>
             <ul className="sidebar-list">
-              {services.map((service) => (
+              {SERVICES.map((service) => (
                 <li key={service.id}>
                   <NavLink
                     to={service.path}
