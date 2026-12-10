@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest'
 import DocumentRequest from './DocumentRequest'
 
 describe('DocumentRequest', () => {
-  it('validates copy count and calculates total cost at KSh 200 per copy', async () => {
+  it('validates copy count and uses document pricing and collection fees', async () => {
     const user = userEvent.setup()
     const onRecordRequest = vi.fn()
 
@@ -14,10 +14,7 @@ describe('DocumentRequest', () => {
     await user.click(screen.getByLabelText('Academic Transcript'))
     await user.clear(screen.getByLabelText('Number of Copies'))
     await user.type(screen.getByLabelText('Number of Copies'), '0')
-    await user.selectOptions(
-      screen.getByLabelText('Collection Method'),
-      'Physical Collection',
-    )
+    await user.selectOptions(screen.getByLabelText('Collection Method'), 'Email')
     await user.click(screen.getByRole('button', { name: 'Submit Document Request' }))
 
     expect(screen.getByRole('alert')).toHaveTextContent(
@@ -25,11 +22,12 @@ describe('DocumentRequest', () => {
     )
 
     await user.clear(screen.getByLabelText('Number of Copies'))
-    await user.type(screen.getByLabelText('Number of Copies'), '3')
+    await user.type(screen.getByLabelText('Number of Copies'), '2')
+    expect(screen.getByText(/Estimated total: KSh 1,050/)).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Submit Document Request' }))
 
     expect(screen.getByText('Request Summary')).toBeInTheDocument()
-    expect(screen.getByText('Total Cost: KSh 600')).toBeInTheDocument()
+    expect(screen.getByText('Total Cost: KSh 1,050')).toBeInTheDocument()
     expect(onRecordRequest).toHaveBeenCalledTimes(1)
   })
 })

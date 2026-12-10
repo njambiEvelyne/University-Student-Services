@@ -3,13 +3,11 @@ import {
   isValidRegistrationNumber,
   normalizeRegistrationNumber,
 } from '../utils/validation'
-
-const DOCUMENT_TYPES = [
-  'Academic Transcript',
-  'Provisional Results',
-  'Graduation Letter',
-  'Completion Letter',
-]
+import {
+  calculateDocumentCost,
+  COLLECTION_METHODS,
+  DOCUMENT_CATALOG,
+} from '../utils/servicesConfig'
 
 function DocumentRequest({ studentProfile = {}, onRecordRequest }) {
   const [formData, setFormData] = useState({
@@ -21,6 +19,11 @@ function DocumentRequest({ studentProfile = {}, onRecordRequest }) {
 
   const [request, setRequest] = useState(null)
   const [error, setError] = useState('')
+  const pricing = calculateDocumentCost(
+    formData.documentType,
+    Number(formData.copies),
+    formData.collectionMethod,
+  )
 
   const handleChange = (e) => {
     const { name, value } = e.target
@@ -52,7 +55,11 @@ function DocumentRequest({ studentProfile = {}, onRecordRequest }) {
     const submitted = {
       ...formData,
       registrationNumber,
-      totalCost: numberOfCopies * 200,
+      ...calculateDocumentCost(
+        formData.documentType,
+        numberOfCopies,
+        formData.collectionMethod,
+      ),
     }
 
     setRequest(submitted)
@@ -116,20 +123,20 @@ function DocumentRequest({ studentProfile = {}, onRecordRequest }) {
           <fieldset className="form-fieldset">
             <legend>Document Type</legend>
             <div className="radio-group">
-              {DOCUMENT_TYPES.map((docType, index) => {
+              {DOCUMENT_CATALOG.map((document, index) => {
                 const inputId = `doc-type-${index}`
                 return (
-                  <label key={docType} htmlFor={inputId}>
+                  <label key={document.name} htmlFor={inputId}>
                     <input
                       id={inputId}
                       type="radio"
                       name="documentType"
-                      value={docType}
-                      checked={formData.documentType === docType}
+                      value={document.name}
+                      checked={formData.documentType === document.name}
                       onChange={handleChange}
                       required={index === 0}
                     />
-                    {docType}
+                    {document.name} — KSh {document.unitCost.toLocaleString()}
                   </label>
                 )
               })}
@@ -160,13 +167,23 @@ function DocumentRequest({ studentProfile = {}, onRecordRequest }) {
                 required
               >
                 <option value="">Select collection method</option>
-                <option value="Physical Collection">Physical Collection</option>
-                <option value="Email">Email</option>
+                {COLLECTION_METHODS.map((method) => (
+                  <option key={method.name} value={method.name}>
+                    {method.name}
+                    {method.fee > 0
+                      ? ` — KSh ${method.fee.toLocaleString()} fee`
+                      : ''}
+                  </option>
+                ))}
               </select>
             </div>
           </div>
 
-          <p className="cost-note">Charge: KSh 200 per copy</p>
+          <p className="cost-note" aria-live="polite">
+            {pricing.unitCost > 0
+              ? `Estimated total: KSh ${pricing.totalCost.toLocaleString()} (${formData.copies} × KSh ${pricing.unitCost.toLocaleString()}${pricing.collectionFee > 0 ? ` + KSh ${pricing.collectionFee.toLocaleString()} collection fee` : ''})`
+              : 'Select a document to see its cost.'}
+          </p>
 
           {error && <p className="error-message" role="alert">{error}</p>}
 
