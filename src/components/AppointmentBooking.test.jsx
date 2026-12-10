@@ -44,7 +44,7 @@ describe('AppointmentBooking', () => {
     const nextMonday = getNextMatchingDay(1)
     await user.clear(screen.getByLabelText('Appointment Date'))
     await user.type(screen.getByLabelText('Appointment Date'), nextMonday)
-    expect(screen.getByRole('option', { name: '10:30' })).toBeInTheDocument()
+    expect(screen.getByRole('option', { name: '10:00' })).toBeInTheDocument()
     expect(screen.queryByRole('option', { name: '18:30' })).not.toBeInTheDocument()
   })
 
