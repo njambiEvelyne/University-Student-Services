@@ -14,11 +14,34 @@ const FILTER_OPTIONS = [
 
 function MyRequests({ requests, onClearRequests }) {
   const [filter, setFilter] = useState('all')
+  const [search, setSearch] = useState('')
+  const [priority, setPriority] = useState('all')
 
-  const visibleRequests =
+  const serviceRequests =
     filter === 'all'
       ? requests
       : requests.filter((item) => item.type === filter)
+  const normalizedSearch = search.trim().toLowerCase()
+  const visibleRequests = serviceRequests.filter((item) => {
+    const matchesSearch =
+      !normalizedSearch ||
+      [
+        item.id,
+        item.title,
+        item.categoryLabel,
+        ...item.details.flatMap((detail) => [detail.label, detail.value]),
+      ]
+        .join(' ')
+        .toLowerCase()
+        .includes(normalizedSearch)
+    const itemPriority =
+      item.details.find((detail) => detail.label === 'Priority')?.value || ''
+
+    return (
+      matchesSearch &&
+      (filter !== 'ict' || priority === 'all' || itemPriority === priority)
+    )
+  })
   const feedbackSummary = calculateFeedbackSummary(requests)
 
   return (
@@ -55,19 +78,46 @@ function MyRequests({ requests, onClearRequests }) {
       </div>
 
       {requests.length > 0 && (
-        <div className="filter-bar" role="tablist" aria-label="Filter requests by service">
-          {FILTER_OPTIONS.map((option) => (
-            <button
-              key={option.id}
-              type="button"
-              role="tab"
-              aria-selected={filter === option.id}
-              className={filter === option.id ? 'filter-tab active' : 'filter-tab'}
-              onClick={() => setFilter(option.id)}
-            >
-              {option.label}
-            </button>
-          ))}
+        <div className="request-controls">
+          <label className="request-search">
+            <span>Search requests</span>
+            <input
+              type="search"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              placeholder="Reference number, service, or detail"
+            />
+          </label>
+
+          <div className="filter-bar" role="tablist" aria-label="Filter requests by service">
+            {FILTER_OPTIONS.map((option) => (
+              <button
+                key={option.id}
+                type="button"
+                role="tab"
+                aria-selected={filter === option.id}
+                className={filter === option.id ? 'filter-tab active' : 'filter-tab'}
+                onClick={() => setFilter(option.id)}
+              >
+                {option.label}
+              </button>
+            ))}
+          </div>
+
+          {filter === 'ict' && (
+            <label className="request-priority">
+              <span>Priority</span>
+              <select
+                value={priority}
+                onChange={(event) => setPriority(event.target.value)}
+              >
+                <option value="all">All priorities</option>
+                <option value="Low">Low</option>
+                <option value="Medium">Medium</option>
+                <option value="High">High</option>
+              </select>
+            </label>
+          )}
         </div>
       )}
 
@@ -84,7 +134,7 @@ function MyRequests({ requests, onClearRequests }) {
         </div>
       ) : visibleRequests.length === 0 ? (
         <div className="empty-state">
-          <p>No records found under this category.</p>
+          <p>No requests match these filters.</p>
         </div>
       ) : (
         <div className="requests-list">
