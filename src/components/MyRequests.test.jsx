@@ -19,7 +19,9 @@ describe('MyRequests feedback summary', () => {
       </MemoryRouter>,
     )
 
-    expect(screen.getByText('2 ratings submitted')).toBeInTheDocument()
+    expect(
+      screen.getByRole('region', { name: 'Feedback summary' }),
+    ).toHaveTextContent(/2\s+ratings submitted/)
     expect(screen.getByText('4.5 / 5')).toBeInTheDocument()
   })
 

@@ -58,20 +58,6 @@ function MyRequests({ requests, onClearRequests }) {
           <p>Review submissions saved on this browser across all university services.</p>
         </div>
 
-        {feedbackSummary.count > 0 && (
-          <section className="feedback-summary" aria-label="Feedback summary">
-            <h3>Feedback at a glance</h3>
-            <p>
-              <strong>{feedbackSummary.count}</strong>{' '}
-              {feedbackSummary.count === 1 ? 'rating submitted' : 'ratings submitted'}
-            </p>
-            <p>
-              Average satisfaction:{' '}
-              <strong>{feedbackSummary.averageRating} / 5</strong>
-            </p>
-          </section>
-        )}
-
         {requests.length > 0 && (
           <button
             type="button"
@@ -82,6 +68,20 @@ function MyRequests({ requests, onClearRequests }) {
           </button>
         )}
       </div>
+
+      {feedbackSummary.count > 0 && (
+        <section className="feedback-summary" aria-label="Feedback summary">
+          <h3>Feedback at a glance</h3>
+          <p>
+            <strong>{feedbackSummary.count}</strong>{' '}
+            {feedbackSummary.count === 1 ? 'rating submitted' : 'ratings submitted'}
+          </p>
+          <p>
+            Average satisfaction:{' '}
+            <strong>{feedbackSummary.averageRating} / 5</strong>
+          </p>
+        </section>
+      )}
 
       {requests.length > 0 && (
         <div className="request-controls">
