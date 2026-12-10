@@ -20,7 +20,7 @@ describe('AppointmentBooking', () => {
     await user.type(screen.getByLabelText('Registration Number'), 'IN13/00123/23')
     await user.selectOptions(screen.getByLabelText('Department'), 'Finance')
     await user.type(screen.getByLabelText('Appointment Date'), '2020-01-15')
-    await user.type(screen.getByLabelText('Appointment Time'), '10:30')
+    await user.selectOptions(screen.getByLabelText('Appointment Time'), '10:00')
     await user.type(
       screen.getByLabelText('Purpose of Appointment'),
       'Fee balance inquiry',
@@ -34,6 +34,7 @@ describe('AppointmentBooking', () => {
     const nextSaturday = getNextMatchingDay(6)
     await user.clear(screen.getByLabelText('Appointment Date'))
     await user.type(screen.getByLabelText('Appointment Date'), nextSaturday)
+    await user.selectOptions(screen.getByLabelText('Appointment Time'), '10:00')
     await user.click(screen.getByRole('button', { name: 'Book Appointment' }))
 
     expect(screen.getByRole('alert')).toHaveTextContent(
@@ -57,7 +58,7 @@ describe('AppointmentBooking', () => {
     await user.type(screen.getByLabelText('Registration Number'), 'IN13/00123/23')
     await user.selectOptions(screen.getByLabelText('Department'), 'Academic Affairs')
     await user.type(screen.getByLabelText('Appointment Date'), nextWednesday)
-    await user.type(screen.getByLabelText('Appointment Time'), '10:30')
+    await user.selectOptions(screen.getByLabelText('Appointment Time'), '10:30')
     await user.type(
       screen.getByLabelText('Purpose of Appointment'),
       'Course unit verification',

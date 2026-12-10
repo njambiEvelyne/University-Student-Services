@@ -11,7 +11,7 @@ describe('DocumentRequest', () => {
     render(<DocumentRequest onRecordRequest={onRecordRequest} />)
 
     await user.type(screen.getByLabelText('Registration Number'), 'IN13/00123/23')
-    await user.click(screen.getByLabelText('Academic Transcript'))
+    await user.click(screen.getByRole('radio', { name: /Academic Transcript/ }))
     await user.clear(screen.getByLabelText('Number of Copies'))
     await user.type(screen.getByLabelText('Number of Copies'), '0')
     await user.selectOptions(screen.getByLabelText('Collection Method'), 'Email')

@@ -12,6 +12,10 @@ const FILTER_OPTIONS = [
   { id: 'feedback', label: 'Feedback' },
 ]
 
+function getRequestDetails(request) {
+  return Array.isArray(request.details) ? request.details : []
+}
+
 function MyRequests({ requests, onClearRequests }) {
   const [filter, setFilter] = useState('all')
   const [search, setSearch] = useState('')
@@ -23,19 +27,21 @@ function MyRequests({ requests, onClearRequests }) {
       : requests.filter((item) => item.type === filter)
   const normalizedSearch = search.trim().toLowerCase()
   const visibleRequests = serviceRequests.filter((item) => {
+    const details = getRequestDetails(item)
     const matchesSearch =
       !normalizedSearch ||
       [
         item.id,
         item.title,
         item.categoryLabel,
-        ...item.details.flatMap((detail) => [detail.label, detail.value]),
+        ...details.flatMap((detail) => [detail.label, detail.value]),
       ]
         .join(' ')
         .toLowerCase()
         .includes(normalizedSearch)
-    const itemPriority =
-      item.details.find((detail) => detail.label === 'Priority')?.value || ''
+    const itemPriority = details.find(
+      (detail) => detail.label === 'Priority',
+    )?.value || ''
 
     return (
       matchesSearch &&
@@ -151,7 +157,7 @@ function MyRequests({ requests, onClearRequests }) {
               </div>
 
               <div className="request-details">
-                {item.details.map((detail) => (
+                {getRequestDetails(item).map((detail) => (
                   <p key={detail.label}>
                     <strong>{detail.label}:</strong> {detail.value}
                   </p>
