@@ -91,6 +91,7 @@ function App() {
                 <FormPage>
                   <AppointmentBooking
                     studentProfile={studentProfile}
+                    existingRequests={requests}
                     onRecordRequest={handleRecordRequest}
                   />
                 </FormPage>

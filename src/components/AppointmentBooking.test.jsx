@@ -13,7 +13,7 @@ function getNextMatchingDay(targetDayOfWeek) {
 }
 
 describe('AppointmentBooking', () => {
-  it('rejects past dates, weekends, and times outside office hours', async () => {
+  it('rejects past dates and weekends and limits choices to department slots', async () => {
     const user = userEvent.setup()
     render(<AppointmentBooking />)
 
@@ -43,13 +43,8 @@ describe('AppointmentBooking', () => {
     const nextMonday = getNextMatchingDay(1)
     await user.clear(screen.getByLabelText('Appointment Date'))
     await user.type(screen.getByLabelText('Appointment Date'), nextMonday)
-    await user.clear(screen.getByLabelText('Appointment Time'))
-    await user.type(screen.getByLabelText('Appointment Time'), '18:30')
-    await user.click(screen.getByRole('button', { name: 'Book Appointment' }))
-
-    expect(screen.getByRole('alert')).toHaveTextContent(
-      'Please select a time within office hours (8:00 AM – 5:00 PM).',
-    )
+    expect(screen.getByRole('option', { name: '10:30' })).toBeInTheDocument()
+    expect(screen.queryByRole('option', { name: '18:30' })).not.toBeInTheDocument()
   })
 
   it('books a valid weekday appointment within office hours', async () => {
@@ -74,5 +69,35 @@ describe('AppointmentBooking', () => {
       screen.getByText('Your appointment has been booked successfully!'),
     ).toBeInTheDocument()
     expect(onRecordRequest).toHaveBeenCalledTimes(1)
+  })
+
+  it('excludes a time already booked for the selected department and date', async () => {
+    const user = userEvent.setup()
+    const nextWednesday = getNextMatchingDay(3)
+
+    render(
+      <AppointmentBooking
+        existingRequests={[
+          {
+            type: 'appointment',
+            department: 'Academic Affairs',
+            appointmentDate: nextWednesday,
+            appointmentTime: '10:30',
+          },
+        ]}
+      />,
+    )
+
+    await user.type(screen.getByLabelText('Registration Number'), 'IN13/00123/23')
+    await user.selectOptions(
+      screen.getByLabelText('Department'),
+      'Academic Affairs',
+    )
+    await user.type(screen.getByLabelText('Appointment Date'), nextWednesday)
+
+    expect(
+      screen.queryByRole('option', { name: '10:30' }),
+    ).not.toBeInTheDocument()
+    expect(screen.getByRole('option', { name: '09:30' })).toBeInTheDocument()
   })
 })

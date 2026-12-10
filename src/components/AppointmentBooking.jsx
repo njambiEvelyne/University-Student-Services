@@ -8,8 +8,13 @@ import {
   isWithinOfficeHours,
   normalizeRegistrationNumber,
 } from '../utils/validation'
+import { getSlotsForDepartment } from '../utils/servicesConfig'
 
-function AppointmentBooking({ studentProfile = {}, onRecordRequest }) {
+function AppointmentBooking({
+  studentProfile = {},
+  existingRequests = [],
+  onRecordRequest,
+}) {
   const [formData, setFormData] = useState({
     registrationNumber: studentProfile.registrationNumber || '',
     department: '',
@@ -22,10 +27,29 @@ function AppointmentBooking({ studentProfile = {}, onRecordRequest }) {
   const [error, setError] = useState('')
 
   const today = new Date().toLocaleDateString('en-CA')
+  const bookedTimes = existingRequests
+    .filter(
+      (request) =>
+        request.type === 'appointment' &&
+        request.department === formData.department &&
+        request.appointmentDate === formData.appointmentDate,
+    )
+    .map((request) => request.appointmentTime)
+  const availableSlots = getSlotsForDepartment(formData.department).filter(
+    (time) =>
+      !bookedTimes.includes(time) &&
+      (formData.appointmentDate !== today || time >= getCurrentTimeHHMM()),
+  )
 
   const handleChange = (e) => {
     const { name, value } = e.target
-    setFormData({ ...formData, [name]: value })
+    setFormData((previous) => ({
+      ...previous,
+      [name]: value,
+      ...(name === 'department' || name === 'appointmentDate'
+        ? { appointmentTime: '' }
+        : {}),
+    }))
     setError('')
   }
 
@@ -71,6 +95,11 @@ function AppointmentBooking({ studentProfile = {}, onRecordRequest }) {
       return
     }
 
+    if (!availableSlots.includes(cleaned.appointmentTime)) {
+      setError('That time slot is no longer available. Please choose another time.')
+      return
+    }
+
     if (
       cleaned.appointmentDate === today &&
       cleaned.appointmentTime < getCurrentTimeHHMM()
@@ -83,6 +112,9 @@ function AppointmentBooking({ studentProfile = {}, onRecordRequest }) {
 
     onRecordRequest?.({
       type: 'appointment',
+      department: cleaned.department,
+      appointmentDate: cleaned.appointmentDate,
+      appointmentTime: cleaned.appointmentTime,
       categoryLabel: 'Appointment Booking',
       title: `${cleaned.department} — ${cleaned.appointmentDate} at ${cleaned.appointmentTime}`,
       status: 'Scheduled',
@@ -169,16 +201,27 @@ function AppointmentBooking({ studentProfile = {}, onRecordRequest }) {
 
             <div className="field-group">
               <label htmlFor="appt-time">Appointment Time</label>
-              <input
+              <select
                 id="appt-time"
-                type="time"
                 name="appointmentTime"
                 value={formData.appointmentTime}
                 onChange={handleChange}
-                min={OFFICE_HOURS_START}
-                max={OFFICE_HOURS_END}
                 required
-              />
+                disabled={!formData.department || !formData.appointmentDate}
+              >
+                <option value="">
+                  {!formData.department || !formData.appointmentDate
+                    ? 'Select a department and date first'
+                    : availableSlots.length > 0
+                      ? 'Select an available time'
+                      : 'No available times for this date'}
+                </option>
+                {availableSlots.map((time) => (
+                  <option key={time} value={time}>
+                    {time}
+                  </option>
+                ))}
+              </select>
             </div>
           </div>
 
