@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import { calculateFeedbackSummary } from '../utils/servicesConfig'
 import { formatSubmittedAt } from '../utils/storage'
 
 const FILTER_OPTIONS = [
@@ -18,6 +19,7 @@ function MyRequests({ requests, onClearRequests }) {
     filter === 'all'
       ? requests
       : requests.filter((item) => item.type === filter)
+  const feedbackSummary = calculateFeedbackSummary(requests)
 
   return (
     <section className="service-container">
@@ -26,6 +28,20 @@ function MyRequests({ requests, onClearRequests }) {
           <h2>My Service Requests</h2>
           <p>Review submissions saved on this browser across all university services.</p>
         </div>
+
+        {feedbackSummary.count > 0 && (
+          <section className="feedback-summary" aria-label="Feedback summary">
+            <h3>Feedback at a glance</h3>
+            <p>
+              <strong>{feedbackSummary.count}</strong>{' '}
+              {feedbackSummary.count === 1 ? 'rating submitted' : 'ratings submitted'}
+            </p>
+            <p>
+              Average satisfaction:{' '}
+              <strong>{feedbackSummary.averageRating} / 5</strong>
+            </p>
+          </section>
+        )}
 
         {requests.length > 0 && (
           <button
