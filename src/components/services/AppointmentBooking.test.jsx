@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import AppointmentBooking from './AppointmentBooking'
@@ -12,6 +12,10 @@ function getNextMatchingDay(targetDayOfWeek) {
   return date.toLocaleDateString('en-CA')
 }
 
+function setDateField(label, value) {
+  fireEvent.change(screen.getByLabelText(label), { target: { value } })
+}
+
 describe('AppointmentBooking', () => {
   it('rejects past dates and weekends and limits choices to department slots', async () => {
     const user = userEvent.setup()
@@ -19,7 +23,7 @@ describe('AppointmentBooking', () => {
 
     await user.type(screen.getByLabelText('Registration Number'), 'IN13/00123/23')
     await user.selectOptions(screen.getByLabelText('Department'), 'Finance')
-    await user.type(screen.getByLabelText('Appointment Date'), '2020-01-15')
+    setDateField('Appointment Date', '2020-01-15')
     await user.selectOptions(screen.getByLabelText('Appointment Time'), '10:00')
     await user.type(
       screen.getByLabelText('Purpose of Appointment'),
@@ -32,8 +36,7 @@ describe('AppointmentBooking', () => {
     )
 
     const nextSaturday = getNextMatchingDay(6)
-    await user.clear(screen.getByLabelText('Appointment Date'))
-    await user.type(screen.getByLabelText('Appointment Date'), nextSaturday)
+    setDateField('Appointment Date', nextSaturday)
     await user.selectOptions(screen.getByLabelText('Appointment Time'), '10:00')
     await user.click(screen.getByRole('button', { name: 'Book Appointment' }))
 
@@ -42,8 +45,7 @@ describe('AppointmentBooking', () => {
     )
 
     const nextMonday = getNextMatchingDay(1)
-    await user.clear(screen.getByLabelText('Appointment Date'))
-    await user.type(screen.getByLabelText('Appointment Date'), nextMonday)
+    setDateField('Appointment Date', nextMonday)
     expect(screen.getByRole('option', { name: '10:00' })).toBeInTheDocument()
     expect(screen.queryByRole('option', { name: '18:30' })).not.toBeInTheDocument()
   })
@@ -57,7 +59,7 @@ describe('AppointmentBooking', () => {
 
     await user.type(screen.getByLabelText('Registration Number'), 'IN13/00123/23')
     await user.selectOptions(screen.getByLabelText('Department'), 'Academic Affairs')
-    await user.type(screen.getByLabelText('Appointment Date'), nextWednesday)
+    setDateField('Appointment Date', nextWednesday)
     await user.selectOptions(screen.getByLabelText('Appointment Time'), '10:30')
     await user.type(
       screen.getByLabelText('Purpose of Appointment'),
@@ -94,7 +96,7 @@ describe('AppointmentBooking', () => {
       screen.getByLabelText('Department'),
       'Academic Affairs',
     )
-    await user.type(screen.getByLabelText('Appointment Date'), nextWednesday)
+    setDateField('Appointment Date', nextWednesday)
 
     expect(
       screen.queryByRole('option', { name: '10:30' }),

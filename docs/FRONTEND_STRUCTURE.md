@@ -1,0 +1,27 @@
+# Frontend structure and sub-programmes
+
+The Kisii University Student Services portal frontend is organised into **five
+sub-programmes**. Each area owns a slice of `src/` and can evolve with focused
+reviews and commits.
+
+## Sub-programmes
+
+| Programme | Responsibility | Primary locations |
+|-----------|----------------|-------------------|
+| **1. Portal shell** | App shell, routing, layout chrome, global styles | `src/App.jsx`, `src/routes/`, `src/components/layout/`, `src/styles/` |
+| **2. Navigation & catalogue** | Header, sidebar, service cards, route catalogue | `src/config/services.js`, `src/config/navigation.js`, `src/config/routes.js`, `src/components/portal/` |
+| **3. Service workflows** | Registration, appointments, documents, ICT, feedback forms | `src/components/services/` |
+| **4. Request history** | My Requests list, filters, feedback summary | `src/components/requests/`, `src/utils/storage.js` |
+| **5. Domain & shared UI** | Pricing/slots config, validation, icons | `src/utils/`, `src/config/`, `src/components/common/` |
+
+## Data flow
+
+- **Profile** and **request history** live in React state in the app shell, hydrated from `localStorage` via `usePortalState`.
+- Service forms receive `studentProfile`, `onProfileUpdate`, and `onRecordRequest` props from routed pages.
+- Configuration for services, departments, document pricing, and time slots stays in `src/config/` and `src/utils/servicesConfig.js` (no UI).
+
+## Conventions
+
+- Route paths are defined once in `src/config/routes.js` and referenced by navigation and `<Routes>`.
+- Form pages use the shared `FormPage` layout (back link + constrained width).
+- Co-locate component tests next to the component under the same folder.

@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { calculateFeedbackSummary } from '../utils/servicesConfig'
-import { formatSubmittedAt } from '../utils/storage'
+import { ROUTES } from '../../config/routes'
+import { calculateFeedbackSummary } from '../../utils/servicesConfig'
+import RequestListItem from './RequestListItem'
 
 const FILTER_OPTIONS = [
   { id: 'all', label: 'All' },
@@ -134,7 +135,7 @@ function MyRequests({ requests, onClearRequests }) {
             Submitted registrations, appointments, document requests, ICT tickets, and
             feedback will appear here automatically.
           </p>
-          <Link to="/" className="primary-button">
+          <Link to={ROUTES.home} className="primary-button">
             Browse Services
           </Link>
         </div>
@@ -145,29 +146,7 @@ function MyRequests({ requests, onClearRequests }) {
       ) : (
         <div className="requests-list">
           {visibleRequests.map((item) => (
-            <article key={item.id} className="request-item">
-              <div className="request-item-top">
-                <div>
-                  <span className="request-type">{item.categoryLabel}</span>
-                  <h3>{item.title}</h3>
-                </div>
-                <span className={`status-badge status-${item.statusTone || 'default'}`}>
-                  {item.status}
-                </span>
-              </div>
-
-              <div className="request-details">
-                {getRequestDetails(item).map((detail) => (
-                  <p key={detail.label}>
-                    <strong>{detail.label}:</strong> {detail.value}
-                  </p>
-                ))}
-              </div>
-
-              <p className="request-timestamp">
-                Submitted {formatSubmittedAt(item.createdAt)}
-              </p>
-            </article>
+            <RequestListItem key={item.id} request={item} />
           ))}
         </div>
       )}

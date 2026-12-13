@@ -1,0 +1,5 @@
+export { default as AppointmentBooking } from './AppointmentBooking'
+export { default as DocumentRequest } from './DocumentRequest'
+export { default as ICTSupport } from './ICTSupport'
+export { default as ServiceFeedback } from './ServiceFeedback'
+export { default as StudentRegistration } from './StudentRegistration'
