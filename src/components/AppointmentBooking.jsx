@@ -1,7 +1,5 @@
 import { useState } from 'react'
 import {
-  OFFICE_HOURS_END,
-  OFFICE_HOURS_START,
   getCurrentTimeHHMM,
   isValidRegistrationNumber,
   isWeekday,

@@ -1,6 +1,6 @@
 import { Link, NavLink } from 'react-router-dom'
 import { SERVICES } from '../../config/services'
-import { ServiceIcon } from '../ServiceIcons'
+import { CloseIcon, ServiceIcon } from '../ServiceIcons'
 
 function PortalNavigation({
   isSidebarOpen,
@@ -79,7 +79,7 @@ function PortalNavigation({
               aria-label="Close sidebar"
               onClick={closeSidebar}
             >
-              ✕
+              <CloseIcon size={18} />
             </button>
           </div>
 
