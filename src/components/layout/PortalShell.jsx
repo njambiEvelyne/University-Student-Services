@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import PortalHeader from '../portal/PortalHeader'
 import PortalSidebar from '../portal/PortalSidebar'
 import PortalFooter from './PortalFooter'
@@ -10,6 +11,19 @@ function PortalShell({
   closeSidebar,
   children,
 }) {
+  useEffect(() => {
+    if (!isSidebarOpen) return undefined
+
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        closeSidebar()
+      }
+    }
+
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [isSidebarOpen, closeSidebar])
+
   return (
     <div className="app">
       <SkipToContent />
