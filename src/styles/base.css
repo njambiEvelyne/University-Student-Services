@@ -37,3 +37,19 @@ textarea:focus-visible {
   display: flex;
   flex-direction: column;
 }
+
+.skip-link {
+  position: absolute;
+  left: -999px;
+  top: 0;
+  z-index: 100;
+  padding: 10px 14px;
+  background: #ffffff;
+  color: #123b70;
+  font-weight: 700;
+  border-radius: 0 0 6px 0;
+}
+
+.skip-link:focus {
+  left: 0;
+}

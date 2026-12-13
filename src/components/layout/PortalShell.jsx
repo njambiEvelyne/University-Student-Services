@@ -1,6 +1,7 @@
 import PortalHeader from '../portal/PortalHeader'
 import PortalSidebar from '../portal/PortalSidebar'
 import PortalFooter from './PortalFooter'
+import SkipToContent from './SkipToContent'
 
 function PortalShell({
   isSidebarOpen,
@@ -11,6 +12,7 @@ function PortalShell({
 }) {
   return (
     <div className="app">
+      <SkipToContent />
       <PortalHeader
         isSidebarOpen={isSidebarOpen}
         setIsSidebarOpen={setIsSidebarOpen}
@@ -23,7 +25,9 @@ function PortalShell({
           requestsCount={requestsCount}
           closeSidebar={closeSidebar}
         />
-        <div className="portal-main">{children}</div>
+        <div className="portal-main" id="main-content">
+          {children}
+        </div>
       </div>
       <PortalFooter />
     </div>
