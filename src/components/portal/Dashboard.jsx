@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { SERVICES } from '../../config/services'
-import { ServiceIcon } from '../ServiceIcons'
+import { ServiceIcon } from '../common/ServiceIcons'
 
 function Dashboard({ studentProfile }) {
   return (

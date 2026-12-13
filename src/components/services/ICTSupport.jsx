@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { isValidEmail } from '../utils/validation'
+import { isValidEmail } from '../../utils/validation'
 
 function ICTSupport({ studentProfile = {}, onRecordRequest }) {
   const [formData, setFormData] = useState({

@@ -2,12 +2,12 @@ import { useState } from 'react'
 import {
   isValidRegistrationNumber,
   normalizeRegistrationNumber,
-} from '../utils/validation'
+} from '../../utils/validation'
 import {
   calculateDocumentCost,
   COLLECTION_METHODS,
   DOCUMENT_CATALOG,
-} from '../utils/servicesConfig'
+} from '../../utils/servicesConfig'
 
 function DocumentRequest({ studentProfile = {}, onRecordRequest }) {
   const [formData, setFormData] = useState({

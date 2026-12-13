@@ -3,7 +3,7 @@ import {
   isValidEmail,
   isValidRegistrationNumber,
   normalizeRegistrationNumber,
-} from '../utils/validation'
+} from '../../utils/validation'
 
 function StudentRegistration({
   studentProfile = {},

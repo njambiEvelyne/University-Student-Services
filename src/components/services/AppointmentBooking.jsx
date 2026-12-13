@@ -5,8 +5,8 @@ import {
   isWeekday,
   isWithinOfficeHours,
   normalizeRegistrationNumber,
-} from '../utils/validation'
-import { getSlotsForDepartment } from '../utils/servicesConfig'
+} from '../../utils/validation'
+import { getSlotsForDepartment } from '../../utils/servicesConfig'
 
 function AppointmentBooking({
   studentProfile = {},

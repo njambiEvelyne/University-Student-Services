@@ -1,7 +1,7 @@
 import { NavLink } from 'react-router-dom'
 import { PORTAL_NAV_ITEMS } from '../../config/navigation'
 import { SERVICES } from '../../config/services'
-import { CloseIcon, ServiceIcon } from '../ServiceIcons'
+import { CloseIcon, ServiceIcon } from '../common/ServiceIcons'
 
 function PortalSidebar({ isSidebarOpen, requestsCount, closeSidebar }) {
   return (
