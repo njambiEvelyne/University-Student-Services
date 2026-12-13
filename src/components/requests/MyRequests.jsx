@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { calculateFeedbackSummary } from '../utils/servicesConfig'
-import { formatSubmittedAt } from '../utils/storage'
+import { ROUTES } from '../../config/routes'
+import { calculateFeedbackSummary } from '../../utils/servicesConfig'
+import { formatSubmittedAt } from '../../utils/storage'
 
 const FILTER_OPTIONS = [
   { id: 'all', label: 'All' },
@@ -134,7 +135,7 @@ function MyRequests({ requests, onClearRequests }) {
             Submitted registrations, appointments, document requests, ICT tickets, and
             feedback will appear here automatically.
           </p>
-          <Link to="/" className="primary-button">
+          <Link to={ROUTES.home} className="primary-button">
             Browse Services
           </Link>
         </div>
