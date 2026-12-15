@@ -90,12 +90,12 @@ function LoginPage() {
   const identifierRef = useRef(null)
   const alertRef = useRef(null)
 
-  /* Redirect already-authenticated users straight to the portal */
+  /* Redirect already-authenticated users straight to where they came from */
   useEffect(() => {
     if (isAuthenticated) {
-      navigate(ROUTES.home, { replace: true })
+      navigate(intendedPath, { replace: true })
     }
-  }, [isAuthenticated, navigate])
+  }, [isAuthenticated, navigate, intendedPath])
 
   /* Shift focus to the alert when a credential error appears */
   useEffect(() => {
