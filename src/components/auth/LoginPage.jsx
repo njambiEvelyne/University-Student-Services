@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { ROUTES } from '../../config/routes'
 import { useAuth } from '../../context/AuthContext'
+import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import { verifyCredentials } from '../../utils/authCredentials'
 import {
   isNonEmptyIdentifier,
@@ -76,6 +77,8 @@ function LoginPage() {
   const { isAuthenticated, login } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
+
+  useDocumentTitle('Sign in')
 
   /* After login, go back to where the user was trying to reach */
   const intendedPath = location.state?.from?.pathname || ROUTES.home
