@@ -1,4 +1,6 @@
 import { useEffect } from 'react'
+import { useLocation } from 'react-router-dom'
+import { ROUTES } from '../../config/routes'
 import PortalHeader from '../portal/PortalHeader'
 import PortalSidebar from '../portal/PortalSidebar'
 import PortalFooter from './PortalFooter'
@@ -11,6 +13,9 @@ function PortalShell({
   closeSidebar,
   children,
 }) {
+  const location = useLocation()
+  const isLoginPage = location.pathname === ROUTES.login
+
   useEffect(() => {
     if (!isSidebarOpen) return undefined
 
@@ -23,6 +28,11 @@ function PortalShell({
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [isSidebarOpen, closeSidebar])
+
+  /* The login page renders its own full-page layout */
+  if (isLoginPage) {
+    return <>{children}</>
+  }
 
   return (
     <div className="app">
