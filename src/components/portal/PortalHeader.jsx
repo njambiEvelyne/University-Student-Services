@@ -1,8 +1,37 @@
-import { Link, NavLink } from 'react-router-dom'
+import { Link, NavLink, useNavigate } from 'react-router-dom'
 import { PRIMARY_HEADER_LINKS } from '../../config/navigation'
 import { ROUTES } from '../../config/routes'
+import { useAuth } from '../../context/AuthContext'
+
+function LogoutIcon() {
+  return (
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+      <polyline points="16 17 21 12 16 7" />
+      <line x1="21" y1="12" x2="9" y2="12" />
+    </svg>
+  )
+}
 
 function PortalHeader({ isSidebarOpen, setIsSidebarOpen, requestsCount, closeSidebar }) {
+  const { logout, session } = useAuth()
+  const navigate = useNavigate()
+
+  function handleLogout() {
+    logout()
+    navigate(ROUTES.login, { replace: true })
+  }
+
   return (
     <header className="navbar">
       <div className="navbar-left">
@@ -47,6 +76,24 @@ function PortalHeader({ isSidebarOpen, setIsSidebarOpen, requestsCount, closeSid
               : item.label}
           </NavLink>
         ))}
+
+        {session && (
+          <span className="nav-session-label" aria-hidden="true">
+            {session.identifier.length > 24
+              ? `${session.identifier.slice(0, 24)}…`
+              : session.identifier}
+          </span>
+        )}
+
+        <button
+          type="button"
+          className="nav-logout-button"
+          onClick={handleLogout}
+          aria-label="Sign out of the portal"
+        >
+          <LogoutIcon />
+          <span>Sign out</span>
+        </button>
       </nav>
     </header>
   )

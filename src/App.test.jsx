@@ -1,16 +1,37 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
-import { describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import App from './App'
+import AuthProvider from './context/AuthProvider'
+
+/**
+ * Pre-seed a valid auth session in localStorage so ProtectedRoute
+ * lets the tests through without going via the login page.
+ */
+function seedSession() {
+  window.localStorage.setItem(
+    'ku_auth_session_v1',
+    JSON.stringify({ identifier: 'IN13/00123/23', loginAt: new Date().toISOString() }),
+  )
+}
+
+function clearSession() {
+  window.localStorage.removeItem('ku_auth_session_v1')
+}
 
 describe('App navigation, profile pre-fill, and request history', () => {
+  beforeEach(seedSession)
+  afterEach(clearSession)
+
   it('renders dashboard and navigates via sidebar links', async () => {
     const user = userEvent.setup()
 
     render(
       <MemoryRouter initialEntries={['/']}>
-        <App />
+        <AuthProvider>
+          <App />
+        </AuthProvider>
       </MemoryRouter>,
     )
 
@@ -36,7 +57,9 @@ describe('App navigation, profile pre-fill, and request history', () => {
 
     render(
       <MemoryRouter initialEntries={['/registration']}>
-        <App />
+        <AuthProvider>
+          <App />
+        </AuthProvider>
       </MemoryRouter>,
     )
 

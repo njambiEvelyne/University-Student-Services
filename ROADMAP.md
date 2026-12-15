@@ -51,9 +51,13 @@ This document outlines the architecture of the **University Student Services** w
 ### Phase 5 — Backend Integration, Auth & Deployment
 **Goal:** Move from a client-side prototype to a multi-user production portal.
 
+- [x] Student authentication (client-side prototype with localStorage session)
+- [x] Login page with registration number / email + password sign-in
+- [x] Role-based route protection via `ProtectedRoute`
+- [x] Sign-out from portal header
 - [ ] REST/GraphQL API for persistent submissions
 - [ ] Staff/admin status updates for tickets and documents
-- [ ] Student authentication / SSO and role-based access
+- [ ] University SSO integration
 - [ ] `.env` / `.env.example` for secrets
 - [ ] GitHub Actions for lint, test, and build on PRs
 

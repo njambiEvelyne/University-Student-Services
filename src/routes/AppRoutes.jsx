@@ -1,4 +1,6 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
+import LoginPage from '../components/auth/LoginPage'
+import ProtectedRoute from '../components/auth/ProtectedRoute'
 import FormPage from '../components/layout/FormPage'
 import Dashboard from '../components/portal/Dashboard'
 import MyRequests from '../components/requests/MyRequests'
@@ -18,73 +20,93 @@ function AppRoutes({
 }) {
   return (
     <Routes>
+      {/* Public route — login page renders outside PortalShell */}
+      <Route path={ROUTES.login} element={<LoginPage />} />
+
+      {/* Protected portal routes */}
       <Route
         path={ROUTES.home}
-        element={<Dashboard studentProfile={studentProfile} />}
+        element={
+          <ProtectedRoute>
+            <Dashboard studentProfile={studentProfile} />
+          </ProtectedRoute>
+        }
       />
       <Route
         path={ROUTES.registration}
         element={
-          <FormPage>
-            <StudentRegistration
-              studentProfile={studentProfile}
-              onProfileUpdate={handleProfileUpdate}
-              onRecordRequest={handleRecordRequest}
-            />
-          </FormPage>
+          <ProtectedRoute>
+            <FormPage>
+              <StudentRegistration
+                studentProfile={studentProfile}
+                onProfileUpdate={handleProfileUpdate}
+                onRecordRequest={handleRecordRequest}
+              />
+            </FormPage>
+          </ProtectedRoute>
         }
       />
       <Route
         path={ROUTES.appointments}
         element={
-          <FormPage>
-            <AppointmentBooking
-              studentProfile={studentProfile}
-              existingRequests={requests}
-              onRecordRequest={handleRecordRequest}
-            />
-          </FormPage>
+          <ProtectedRoute>
+            <FormPage>
+              <AppointmentBooking
+                studentProfile={studentProfile}
+                existingRequests={requests}
+                onRecordRequest={handleRecordRequest}
+              />
+            </FormPage>
+          </ProtectedRoute>
         }
       />
       <Route
         path={ROUTES.documents}
         element={
-          <FormPage>
-            <DocumentRequest
-              studentProfile={studentProfile}
-              onRecordRequest={handleRecordRequest}
-            />
-          </FormPage>
+          <ProtectedRoute>
+            <FormPage>
+              <DocumentRequest
+                studentProfile={studentProfile}
+                onRecordRequest={handleRecordRequest}
+              />
+            </FormPage>
+          </ProtectedRoute>
         }
       />
       <Route
         path={ROUTES.ictSupport}
         element={
-          <FormPage>
-            <ICTSupport
-              studentProfile={studentProfile}
-              onRecordRequest={handleRecordRequest}
-            />
-          </FormPage>
+          <ProtectedRoute>
+            <FormPage>
+              <ICTSupport
+                studentProfile={studentProfile}
+                onRecordRequest={handleRecordRequest}
+              />
+            </FormPage>
+          </ProtectedRoute>
         }
       />
       <Route
         path={ROUTES.feedback}
         element={
-          <FormPage>
-            <ServiceFeedback onRecordRequest={handleRecordRequest} />
-          </FormPage>
+          <ProtectedRoute>
+            <FormPage>
+              <ServiceFeedback onRecordRequest={handleRecordRequest} />
+            </FormPage>
+          </ProtectedRoute>
         }
       />
       <Route
         path={ROUTES.requests}
         element={
-          <FormPage>
-            <MyRequests
-              requests={requests}
-              onClearRequests={handleClearRequests}
-            />
-          </FormPage>
+          <ProtectedRoute>
+            <FormPage>
+              <MyRequests
+                requests={requests}
+                onClearRequests={handleClearRequests}
+              />
+            </FormPage>
+          </ProtectedRoute>
         }
       />
       <Route path="*" element={<Navigate to={ROUTES.home} replace />} />

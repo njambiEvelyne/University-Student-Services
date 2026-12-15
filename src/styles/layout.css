@@ -257,3 +257,49 @@
     display: none;
   }
 }
+
+/* ---- Sign out button in the portal header ---- */
+.nav-logout-button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: transparent;
+  color: #ffffff;
+  border: 1px solid #ffffff40;
+  padding: 7px 13px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  margin-left: 4px;
+}
+
+.nav-logout-button:hover {
+  background: #ffffff24;
+  border-color: #ffffff70;
+}
+
+/* ---- Signed-in identifier shown in the header ---- */
+.nav-session-label {
+  font-size: 13px;
+  color: #c8daf4;
+  padding: 0 6px;
+  max-width: 200px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 680px) {
+  .nav-session-label {
+    display: none;
+  }
+
+  .nav-logout-button span {
+    display: none;
+  }
+
+  .nav-logout-button {
+    padding: 7px 10px;
+  }
+}
