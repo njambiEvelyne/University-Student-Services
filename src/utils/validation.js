@@ -1,5 +1,7 @@
 export const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
+export const MIN_PASSWORD_LENGTH = 6
+
 // Supports standard Kenyan university formats e.g. IN13/00123/23 or CS/0045/2024
 export const REGISTRATION_NUMBER_REGEX =
   /^[A-Z0-9]{2,10}(?:[/-][A-Z0-9]{2,8}){1,3}$/
@@ -36,4 +38,20 @@ export function getCurrentTimeHHMM() {
   const hours = String(now.getHours()).padStart(2, '0')
   const minutes = String(now.getMinutes()).padStart(2, '0')
   return `${hours}:${minutes}`
+}
+
+/**
+ * Checks that an identifier is non-empty after trimming.
+ * Accepts both registration numbers and email addresses — the
+ * actual credential check is handled by authCredentials.js.
+ */
+export function isNonEmptyIdentifier(value) {
+  return value.trim().length > 0
+}
+
+/**
+ * Returns true when a password meets the minimum length requirement.
+ */
+export function isValidPasswordLength(value) {
+  return value.length >= MIN_PASSWORD_LENGTH
 }
