@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { ROUTES } from '../../config/routes'
 import { useAuth } from '../../context/AuthContext'
 import { verifyCredentials } from '../../utils/authCredentials'
@@ -75,6 +75,10 @@ function AlertIcon() {
 function LoginPage() {
   const { isAuthenticated, login } = useAuth()
   const navigate = useNavigate()
+  const location = useLocation()
+
+  /* After login, go back to where the user was trying to reach */
+  const intendedPath = location.state?.from?.pathname || ROUTES.home
 
   const [identifier, setIdentifier] = useState('')
   const [password, setPassword] = useState('')
@@ -149,7 +153,7 @@ function LoginPage() {
 
     if (verifyCredentials(identifier, password)) {
       login(identifier.trim())
-      navigate(ROUTES.home, { replace: true })
+      navigate(intendedPath, { replace: true })
     } else {
       setAuthError(
         'The registration number, email, or password you entered is incorrect. Please try again.',
