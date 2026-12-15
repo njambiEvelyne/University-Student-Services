@@ -1,5 +1,6 @@
 const PROFILE_STORAGE_KEY = 'ku_student_profile_v1'
 const REQUESTS_STORAGE_KEY = 'ku_service_requests_v1'
+const SESSION_STORAGE_KEY = 'ku_auth_session_v1'
 
 function readJson(key, fallback) {
   try {
@@ -41,6 +42,25 @@ export function loadRequests() {
 
 export function saveRequests(items) {
   writeJson(REQUESTS_STORAGE_KEY, items)
+}
+
+export function loadAuthSession() {
+  return readJson(SESSION_STORAGE_KEY, null)
+}
+
+export function saveAuthSession(session) {
+  writeJson(SESSION_STORAGE_KEY, {
+    identifier: session.identifier || '',
+    loginAt: session.loginAt || new Date().toISOString(),
+  })
+}
+
+export function clearAuthSession() {
+  try {
+    window.localStorage.removeItem(SESSION_STORAGE_KEY)
+  } catch {
+    // Ignore
+  }
 }
 
 export function formatSubmittedAt(isoDate) {
