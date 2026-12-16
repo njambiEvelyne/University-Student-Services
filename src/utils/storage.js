@@ -51,6 +51,7 @@ export function loadAuthSession() {  return readJson(SESSION_STORAGE_KEY, null)
 export function saveAuthSession(session) {
   writeJson(SESSION_STORAGE_KEY, {
     identifier: session.identifier || '',
+    fullName: session.fullName || '',
     loginAt: session.loginAt || new Date().toISOString(),
   })
 }
