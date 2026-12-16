@@ -435,3 +435,8 @@
 .login-form {
   margin-top: 4px;
 }
+
+/* ---- Signup card body padding — slightly more room for 5 fields ---- */
+.login-card.signup-card .login-body {
+  padding: 40px 20px 60px;
+}
