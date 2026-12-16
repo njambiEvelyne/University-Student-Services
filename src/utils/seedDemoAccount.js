@@ -12,6 +12,8 @@ import { accountExists, registerAccount } from './storage'
  * This ensures the existing demo credentials still work after the
  * accounts system is introduced — users can sign in immediately
  * without having to create an account first.
+ *
+ * Safe to call multiple times; it only writes if the account is absent.
  */
 export function seedDemoAccount() {
   if (!accountExists(DEMO_REGISTRATION_NUMBER, DEMO_EMAIL)) {
