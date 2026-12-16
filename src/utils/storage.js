@@ -137,3 +137,11 @@ export function formatSubmittedAt(isoDate) {
     return isoDate
   }
 }
+
+/**
+ * Returns the total number of registered accounts.
+ * Useful for showing "X students registered" in admin views.
+ */
+export function getAccountCount() {
+  return loadAccounts().length
+}
