@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
 import LoginPage from '../components/auth/LoginPage'
 import ProtectedRoute from '../components/auth/ProtectedRoute'
+import SignupPage from '../components/auth/SignupPage'
 import FormPage from '../components/layout/FormPage'
 import Dashboard from '../components/portal/Dashboard'
 import MyRequests from '../components/requests/MyRequests'
@@ -20,8 +21,9 @@ function AppRoutes({
 }) {
   return (
     <Routes>
-      {/* Public route — login page renders outside PortalShell */}
+      {/* Public routes — render outside PortalShell */}
       <Route path={ROUTES.login} element={<LoginPage />} />
+      <Route path={ROUTES.signup} element={<SignupPage />} />
 
       {/* Protected portal routes */}
       <Route
