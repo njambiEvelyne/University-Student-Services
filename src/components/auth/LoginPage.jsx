@@ -127,6 +127,13 @@ function LoginPage() {
         </div>
       )}
 
+      {/* Info note when arriving from a protected route */}
+      {location.state?.from && !authError && (
+        <div className="login-hint" role="note">
+          <p>Sign in to continue. New student? <Link to={ROUTES.signup} className="auth-link">Create an account</Link> first.</p>
+        </div>
+      )}
+
       {/* Demo credentials hint */}
       <div className="login-hint" role="note" aria-label="Demo credentials for prototype">
         <p><strong>Prototype demo credentials</strong></p>
@@ -195,8 +202,7 @@ function LoginPage() {
           </Link>
         </p>
         <p style={{ marginTop: '8px' }}>Having trouble? Contact the ICT Help Desk.</p>
-      </footer>
-    </AuthShell>
+      </footer>    </AuthShell>
   )
 }
 
