@@ -430,3 +430,8 @@
     font-size: 19px;
   }
 }
+
+/* ---- Spacing above form when hint/alert is present ---- */
+.login-form {
+  margin-top: 4px;
+}
