@@ -113,6 +113,17 @@ export function accountExists(registrationNumber, email) {
   )
 }
 
+/**
+ * Verifies a login attempt against registered accounts.
+ * Returns the matched account object on success, or null on failure.
+ */
+export function verifyLogin(identifier, password) {
+  const account = findAccountByIdentifier(identifier)
+  if (!account) return null
+  if (account.password !== password) return null
+  return account
+}
+
 export function formatSubmittedAt(isoDate) {
   try {
     return new Date(isoDate).toLocaleString('en-KE', {
