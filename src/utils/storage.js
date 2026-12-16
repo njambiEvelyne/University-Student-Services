@@ -82,11 +82,13 @@ export function saveAccounts(accounts) {
 
 export function findAccountByIdentifier(identifier) {
   const normalised = identifier.trim().toUpperCase()
-  return loadAccounts().find(
-    (a) =>
-      a.registrationNumber.toUpperCase() === normalised ||
-      a.email.toUpperCase() === normalised,
-  ) || null
+  return (
+    loadAccounts().find(
+      (a) =>
+        a.registrationNumber.toUpperCase() === normalised ||
+        a.email.toUpperCase() === normalised,
+    ) || null
+  )
 }
 
 export function registerAccount(account) {
