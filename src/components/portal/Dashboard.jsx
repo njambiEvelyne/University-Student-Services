@@ -1,7 +1,9 @@
 import { SERVICES } from '../../config/services'
+import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import ServiceCard from './ServiceCard'
 
 function Dashboard({ studentProfile }) {
+  useDocumentTitle('Dashboard')
   const hasProfile = Boolean(studentProfile?.registrationNumber)
 
   return (
