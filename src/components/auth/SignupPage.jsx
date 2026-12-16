@@ -229,6 +229,7 @@ function SignupPage() {
             id="signup-regnumber"
             type="text"
             autoComplete="off"
+            inputMode="text"
             value={form.registrationNumber}
             onChange={handleChange('registrationNumber')}
             onBlur={() => handleBlur('registrationNumber')}
