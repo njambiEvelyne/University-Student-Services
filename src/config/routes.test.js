@@ -11,4 +11,9 @@ describe('ROUTES', () => {
     expect(ROUTES.feedback).toBe('/feedback')
     expect(ROUTES.requests).toBe('/requests')
   })
+
+  it('defines auth routes for login and signup', () => {
+    expect(ROUTES.login).toBe('/login')
+    expect(ROUTES.signup).toBe('/signup')
+  })
 })
