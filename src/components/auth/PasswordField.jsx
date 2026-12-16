@@ -5,6 +5,18 @@ import { passwordStrengthMessage } from '../../utils/validation'
 /**
  * Reusable password input with show/hide toggle.
  * Optionally shows a strength indicator bar when showStrength is true.
+ *
+ * Props:
+ *   id            — input element id (required)
+ *   label         — visible label text (required)
+ *   value         — controlled value (required)
+ *   onChange      — change handler (required)
+ *   onBlur        — blur handler (required)
+ *   error         — field-level error message string
+ *   errorId       — id for the error span (for aria-describedby)
+ *   autoComplete  — input autocomplete attribute (default: current-password)
+ *   placeholder   — input placeholder text
+ *   showStrength  — whether to render the strength bar (default: false)
  */
 function PasswordField({
   id,
