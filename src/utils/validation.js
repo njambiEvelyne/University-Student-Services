@@ -2,6 +2,13 @@ export const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 export const MIN_PASSWORD_LENGTH = 6
 
+/**
+ * Minimum password length for new account creation.
+ * Stronger than MIN_PASSWORD_LENGTH which is used only for
+ * the login form's basic non-empty check.
+ */
+export const PASSWORD_SIGNUP_MIN = 8
+
 // Supports standard Kenyan university formats e.g. IN13/00123/23 or CS/0045/2024
 export const REGISTRATION_NUMBER_REGEX =
   /^[A-Z0-9]{2,10}(?:[/-][A-Z0-9]{2,8}){1,3}$/
