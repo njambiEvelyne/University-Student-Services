@@ -1,6 +1,7 @@
 const PROFILE_STORAGE_KEY = 'ku_student_profile_v1'
 const REQUESTS_STORAGE_KEY = 'ku_service_requests_v1'
 const SESSION_STORAGE_KEY = 'ku_auth_session_v1'
+const ACCOUNTS_STORAGE_KEY = 'ku_registered_accounts_v1'
 
 function readJson(key, fallback) {
   try {
@@ -44,8 +45,7 @@ export function saveRequests(items) {
   writeJson(REQUESTS_STORAGE_KEY, items)
 }
 
-export function loadAuthSession() {
-  return readJson(SESSION_STORAGE_KEY, null)
+export function loadAuthSession() {  return readJson(SESSION_STORAGE_KEY, null)
 }
 
 export function saveAuthSession(session) {
@@ -61,6 +61,56 @@ export function clearAuthSession() {
   } catch {
     // Ignore
   }
+}
+
+/**
+ * Registered accounts — stored as an array of account objects.
+ * Shape: [{ fullName, registrationNumber, email, passwordHash, createdAt }]
+ *
+ * NOTE: Passwords are stored as plain text for this client-side prototype.
+ * Replace with proper hashing + a backend when connecting a real API.
+ */
+export function loadAccounts() {
+  const items = readJson(ACCOUNTS_STORAGE_KEY, [])
+  return Array.isArray(items) ? items : []
+}
+
+export function saveAccounts(accounts) {
+  writeJson(ACCOUNTS_STORAGE_KEY, accounts)
+}
+
+export function findAccountByIdentifier(identifier) {
+  const normalised = identifier.trim().toUpperCase()
+  return loadAccounts().find(
+    (a) =>
+      a.registrationNumber.toUpperCase() === normalised ||
+      a.email.toUpperCase() === normalised,
+  ) || null
+}
+
+export function registerAccount(account) {
+  const accounts = loadAccounts()
+  const newAccount = {
+    fullName: account.fullName.trim(),
+    registrationNumber: account.registrationNumber.trim().toUpperCase(),
+    email: account.email.trim().toLowerCase(),
+    password: account.password,
+    createdAt: new Date().toISOString(),
+  }
+  accounts.push(newAccount)
+  saveAccounts(accounts)
+  return newAccount
+}
+
+export function accountExists(registrationNumber, email) {
+  const accounts = loadAccounts()
+  const normReg = registrationNumber.trim().toUpperCase()
+  const normEmail = email.trim().toLowerCase()
+  return accounts.some(
+    (a) =>
+      a.registrationNumber === normReg ||
+      a.email === normEmail,
+  )
 }
 
 export function formatSubmittedAt(isoDate) {
