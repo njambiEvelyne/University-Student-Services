@@ -394,3 +394,14 @@
   text-align: center;
   margin-top: 4px;
 }
+
+/* ---- Inline links inside auth card footer ---- */
+.auth-link {
+  color: #1763ad;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.auth-link:hover {
+  text-decoration: underline;
+}
