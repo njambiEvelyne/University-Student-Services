@@ -14,7 +14,8 @@ function PortalShell({
   children,
 }) {
   const location = useLocation()
-  const isLoginPage = location.pathname === ROUTES.login
+  const PUBLIC_ROUTES = [ROUTES.login, ROUTES.signup]
+  const isPublicPage = PUBLIC_ROUTES.includes(location.pathname)
 
   useEffect(() => {
     if (!isSidebarOpen) return undefined
@@ -29,8 +30,8 @@ function PortalShell({
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [isSidebarOpen, closeSidebar])
 
-  /* The login page renders its own full-page layout */
-  if (isLoginPage) {
+  /* Public pages (login, signup) render their own standalone layout */
+  if (isPublicPage) {
     return <>{children}</>
   }
 
