@@ -310,6 +310,12 @@
   color: #1763ad;
 }
 
+.auth-tab:focus-visible {
+  outline: 2px solid #1763ad;
+  outline-offset: -2px;
+  border-radius: 2px;
+}
+
 .auth-tab.active {
   color: #123b70;
   border-bottom-color: #1763ad;
