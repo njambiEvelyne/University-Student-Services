@@ -1,6 +1,11 @@
 /**
  * AuthShell — shared outer layout for the login and signup pages.
  * Renders the university topbar, a centred card area, and the page footer.
+ *
+ * Props:
+ *   children   — card content
+ *   cardClass  — optional extra CSS class added to the .login-card div
+ *                (e.g. "signup-card" for the wider signup variant)
  */
 function AuthShell({ children, cardClass = '' }) {
   return (
