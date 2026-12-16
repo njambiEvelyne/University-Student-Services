@@ -53,6 +53,9 @@ This document outlines the architecture of the **University Student Services** w
 
 - [x] Student authentication (client-side prototype with localStorage session)
 - [x] Login page with registration number / email + password sign-in
+- [x] Signup page with account creation, password strength meter, and duplicate detection
+- [x] Tab switcher between Sign in and Create account
+- [x] Auto-login on successful account creation
 - [x] Role-based route protection via `ProtectedRoute`
 - [x] Sign-out from portal header
 - [ ] REST/GraphQL API for persistent submissions

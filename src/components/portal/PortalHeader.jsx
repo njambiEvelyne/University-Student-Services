@@ -79,7 +79,9 @@ function PortalHeader({ isSidebarOpen, setIsSidebarOpen, requestsCount, closeSid
 
         {session && (
           <span className="nav-session-label" aria-hidden="true">
-            {session.identifier.length > 24
+            {session.fullName
+              ? session.fullName
+              : session.identifier.length > 24
               ? `${session.identifier.slice(0, 24)}…`
               : session.identifier}
           </span>

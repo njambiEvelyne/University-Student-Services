@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { useLocation } from 'react-router-dom'
-import { ROUTES } from '../../config/routes'
+import { PUBLIC_ROUTE_PATHS } from '../../config/routes'
 import PortalHeader from '../portal/PortalHeader'
 import PortalSidebar from '../portal/PortalSidebar'
 import PortalFooter from './PortalFooter'
@@ -14,7 +14,8 @@ function PortalShell({
   children,
 }) {
   const location = useLocation()
-  const isLoginPage = location.pathname === ROUTES.login
+  const PUBLIC_ROUTES = PUBLIC_ROUTE_PATHS
+  const isPublicPage = PUBLIC_ROUTES.includes(location.pathname)
 
   useEffect(() => {
     if (!isSidebarOpen) return undefined
@@ -29,8 +30,8 @@ function PortalShell({
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [isSidebarOpen, closeSidebar])
 
-  /* The login page renders its own full-page layout */
-  if (isLoginPage) {
+  /* Public pages (login, signup) render their own standalone layout */
+  if (isPublicPage) {
     return <>{children}</>
   }
 

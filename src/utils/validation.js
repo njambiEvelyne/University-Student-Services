@@ -2,6 +2,13 @@ export const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 export const MIN_PASSWORD_LENGTH = 6
 
+/**
+ * Minimum password length for new account creation.
+ * Stronger than MIN_PASSWORD_LENGTH which is used only for
+ * the login form's basic non-empty check.
+ */
+export const PASSWORD_SIGNUP_MIN = 8
+
 // Supports standard Kenyan university formats e.g. IN13/00123/23 or CS/0045/2024
 export const REGISTRATION_NUMBER_REGEX =
   /^[A-Z0-9]{2,10}(?:[/-][A-Z0-9]{2,8}){1,3}$/
@@ -54,4 +61,42 @@ export function isNonEmptyIdentifier(value) {
  */
 export function isValidPasswordLength(value) {
   return value.length >= MIN_PASSWORD_LENGTH
+}
+
+export const PASSWORD_MIN_LENGTH = 8
+
+/**
+ * Password must be at least 8 characters and contain at least
+ * one uppercase letter, one lowercase letter, and one digit.
+ */
+export function isStrongPassword(value) {
+  if (value.length < PASSWORD_MIN_LENGTH) return false
+  if (!/[A-Z]/.test(value)) return false
+  if (!/[a-z]/.test(value)) return false
+  if (!/[0-9]/.test(value)) return false
+  return true
+}
+
+export function passwordStrengthMessage(value) {
+  if (value.length === 0) return ''
+  if (value.length < PASSWORD_MIN_LENGTH)
+    return `At least ${PASSWORD_MIN_LENGTH} characters required.`
+  if (!/[A-Z]/.test(value)) return 'Add at least one uppercase letter.'
+  if (!/[a-z]/.test(value)) return 'Add at least one lowercase letter.'
+  if (!/[0-9]/.test(value)) return 'Add at least one number.'
+  return ''
+}
+
+/**
+ * Returns true when both password fields match exactly.
+ */
+export function passwordsMatch(password, confirmPassword) {
+  return password === confirmPassword
+}
+
+/**
+ * Returns true when a full name has at least two words.
+ */
+export function isValidFullName(value) {
+  return value.trim().split(/\s+/).length >= 2
 }

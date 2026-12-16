@@ -6,18 +6,34 @@ import App from './App'
 import AuthProvider from './context/AuthProvider'
 
 /**
- * Pre-seed a valid auth session in localStorage so ProtectedRoute
- * lets the tests through without going via the login page.
+ * Pre-seed a valid auth session and the demo account in localStorage so
+ * ProtectedRoute lets the tests through without going via the login page.
  */
 function seedSession() {
+  // Seed the demo account so verifyLogin works in any test that calls it
+  window.localStorage.setItem(
+    'ku_registered_accounts_v1',
+    JSON.stringify([{
+      fullName: 'Demo Student',
+      registrationNumber: 'IN13/00123/23',
+      email: 'student@kisiiuniversity.ac.ke',
+      password: 'Kisii@2026',
+      createdAt: new Date().toISOString(),
+    }]),
+  )
   window.localStorage.setItem(
     'ku_auth_session_v1',
-    JSON.stringify({ identifier: 'IN13/00123/23', loginAt: new Date().toISOString() }),
+    JSON.stringify({
+      identifier: 'IN13/00123/23',
+      fullName: 'Demo Student',
+      loginAt: new Date().toISOString(),
+    }),
   )
 }
 
 function clearSession() {
   window.localStorage.removeItem('ku_auth_session_v1')
+  window.localStorage.removeItem('ku_registered_accounts_v1')
 }
 
 describe('App navigation, profile pre-fill, and request history', () => {

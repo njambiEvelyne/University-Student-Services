@@ -12,9 +12,10 @@ import {
 export function useAuthState() {
   const [session, setSession] = useState(() => loadAuthSession())
 
-  const login = (identifier) => {
+  const login = (identifier, fullName = '') => {
     const newSession = {
       identifier,
+      fullName,
       loginAt: new Date().toISOString(),
     }
     saveAuthSession(newSession)
