@@ -143,12 +143,13 @@ function SignupPage() {
   return (
     <AuthShell cardClass="signup-card">
       {/* Tab switcher */}
-      <div className="auth-tabs" role="tablist">
+      <div className="auth-tabs" role="tablist" aria-label="Authentication options">
         <Link
           to={ROUTES.login}
           className="auth-tab"
           role="tab"
           aria-selected={false}
+          tabIndex={0}
         >
           Sign in
         </Link>
@@ -157,6 +158,7 @@ function SignupPage() {
           role="tab"
           aria-selected={true}
           aria-current="page"
+          tabIndex={0}
         >
           Create account
         </span>

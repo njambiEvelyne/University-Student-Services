@@ -86,12 +86,13 @@ function LoginPage() {
   return (
     <AuthShell>
       {/* Tab switcher */}
-      <div className="auth-tabs" role="tablist">
+      <div className="auth-tabs" role="tablist" aria-label="Authentication options">
         <span
           className="auth-tab active"
           role="tab"
           aria-selected={true}
           aria-current="page"
+          tabIndex={0}
         >
           Sign in
         </span>
@@ -100,6 +101,7 @@ function LoginPage() {
           className="auth-tab"
           role="tab"
           aria-selected={false}
+          tabIndex={0}
         >
           Create account
         </Link>
