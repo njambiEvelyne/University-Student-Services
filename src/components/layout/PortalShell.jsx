@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { useLocation } from 'react-router-dom'
-import { ROUTES } from '../../config/routes'
+import { PUBLIC_ROUTE_PATHS } from '../../config/routes'
 import PortalHeader from '../portal/PortalHeader'
 import PortalSidebar from '../portal/PortalSidebar'
 import PortalFooter from './PortalFooter'
@@ -14,7 +14,7 @@ function PortalShell({
   children,
 }) {
   const location = useLocation()
-  const PUBLIC_ROUTES = [ROUTES.login, ROUTES.signup]
+  const PUBLIC_ROUTES = PUBLIC_ROUTE_PATHS
   const isPublicPage = PUBLIC_ROUTES.includes(location.pathname)
 
   useEffect(() => {
