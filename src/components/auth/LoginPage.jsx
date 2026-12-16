@@ -73,7 +73,7 @@ function LoginPage() {
 
     const account = verifyLogin(identifier, password)
     if (account) {
-      login(account.registrationNumber)
+      login(account.registrationNumber, account.fullName)
       navigate(intendedPath, { replace: true })
     } else {
       setAuthError(

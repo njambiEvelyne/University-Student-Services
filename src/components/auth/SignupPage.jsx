@@ -135,7 +135,7 @@ function SignupPage() {
 
     /* Auto-login and redirect after a short pause so the success message is seen */
     await new Promise((r) => setTimeout(r, 1200))
-    login(account.registrationNumber)
+    login(account.registrationNumber, account.fullName)
     navigate(ROUTES.home, { replace: true })
   }
 
