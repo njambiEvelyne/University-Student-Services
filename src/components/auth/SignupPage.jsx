@@ -118,7 +118,7 @@ function SignupPage() {
 
     if (accountExists(form.registrationNumber, form.email)) {
       setSubmitError(
-        'An account with this registration number or email already exists. Sign in instead.',
+        'An account with this registration number or email already exists. Use the Sign in tab to log in.',
       )
       setIsSubmitting(false)
       return
